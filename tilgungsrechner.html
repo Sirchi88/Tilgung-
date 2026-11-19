@@ -1,0 +1,1057 @@
+<title>Tilgungsrechner Hauskredite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: eine Spalte, mobil zuerst. Ergebnis-Block oben, Eingaben in Tabs, Details unten. */
+:root{
+  --bg:#F2F5F5; --surface:#FFFFFF; --surface-2:#E8EEEE; --fg:#13232A; --muted:#56676D; --line:#D3DDDE;
+  --accent:#0E7C74; --accent-fg:#FFFFFF; --sh:#2F5FB3; --geno:#C2701A; --total:#13232A;
+  --hero:#0F3B3C; --hero-fg:#F1F7F6; --hero-muted:#A6C3C0; --hero-line:#2A5859;
+  --warn-bg:#FFF3D6; --warn-fg:#6E4500; --err-bg:#FCE6E6; --err-fg:#931B1B; --info-bg:#E4F0F4; --info-fg:#1D4F63; --good:#0F7F55;
+  --font-d:"Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-b:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C1416; --surface:#142126; --surface-2:#1B2B31; --fg:#E3EDEE; --muted:#94A7AC; --line:#2A3B41;
+  --accent:#3DB7A9; --accent-fg:#05201C; --sh:#7FA7F0; --geno:#F0A653; --total:#E3EDEE;
+  --hero:#123637; --hero-fg:#EAF4F3; --hero-muted:#9CBDB9; --hero-line:#2B5455;
+  --warn-bg:#3A2E12; --warn-fg:#F4D58C; --err-bg:#3D1B1B; --err-fg:#F6B5B5; --info-bg:#16313B; --info-fg:#A9D5E6; --good:#52D39C;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0C1416; --surface:#142126; --surface-2:#1B2B31; --fg:#E3EDEE; --muted:#94A7AC; --line:#2A3B41;
+  --accent:#3DB7A9; --accent-fg:#05201C; --sh:#7FA7F0; --geno:#F0A653; --total:#E3EDEE;
+  --hero:#123637; --hero-fg:#EAF4F3; --hero-muted:#9CBDB9; --hero-line:#2B5455;
+  --warn-bg:#3A2E12; --warn-fg:#F4D58C; --err-bg:#3D1B1B; --err-fg:#F6B5B5; --info-bg:#16313B; --info-fg:#A9D5E6; --good:#52D39C;
+  color-scheme:dark; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-b);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.app{max-width:760px;margin:0 auto;padding-block:12px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:22px}
+h1,h2,h3,h4{font-family:var(--font-d);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.3rem}
+h2{font-size:1.15rem}
+h3{font-size:1rem}
+h4{font-size:.95rem}
+p{margin:0}
+.eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top .sub{color:var(--muted);font-size:.85rem}
+.section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Hero */
+.hero{background:var(--hero);color:var(--hero-fg);border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.hero .eyebrow{color:var(--hero-muted)}
+.free-date{font-family:var(--font-d);font-weight:800;font-size:2.6rem;line-height:1;letter-spacing:-.02em}
+.free-sub{color:var(--hero-muted);font-size:.88rem;margin-top:6px}
+.free-sub b{color:var(--hero-fg);font-weight:600}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hstat{border-top:1px solid var(--hero-line);padding-top:10px;min-width:0}
+.hstat .v{font-family:var(--font-d);font-weight:700;font-size:1.25rem}
+.hstat .v.good{color:#7EE2B4}
+.hstat .s{color:var(--hero-muted);font-size:.78rem}
+.phases{border-top:1px solid var(--hero-line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.phase{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;font-size:.86rem}
+.phase .when{color:var(--hero-muted);white-space:nowrap}
+.phase .split{color:var(--hero-muted);font-size:.76rem;overflow-wrap:anywhere}
+.phase .amt{font-family:var(--font-d);font-weight:700;white-space:nowrap}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.msg{border-radius:10px;padding:8px 11px;font-size:.84rem}
+.msg.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.msg.err{background:var(--err-bg);color:var(--err-fg)}
+.msg.info{background:var(--info-bg);color:var(--info-fg)}
+.msg b{font-weight:600}
+
+/* Segmented controls & tabs */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 .9rem var(--font-b);min-height:44px;border-radius:9px;padding:6px 8px;cursor:pointer;line-height:1.2}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.tabs{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);padding-block:6px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+
+/* KPI grid */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpi{background:var(--surface);padding:11px 12px;min-width:0}
+.kpi .l{font-size:.75rem;color:var(--muted)}
+.kpi .v{font-family:var(--font-d);font-weight:700;font-size:1.08rem;overflow-wrap:anywhere}
+.kpi .s{font-size:.75rem;color:var(--muted)}
+.kpi.wide{grid-column:1 / -1}
+.splitbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:6px 0 4px;background:var(--surface-2)}
+.splitbar i{display:block;height:100%}
+.splitbar .zi{background:var(--muted);opacity:.55}
+.splitbar .ti{background:var(--accent)}
+.legendrow{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.legendrow span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+
+/* Form */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card > h3{display:flex;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2 > *{min-width:0}
+@media (max-width:420px){ .grid2.stack{grid-template-columns:1fr} }
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:.82rem;font-weight:600;color:var(--fg);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.inwrap{position:relative;display:flex;align-items:center}
+.inwrap input,.inwrap select,.field select{width:100%;min-height:50px;font:500 16px var(--font-b);color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:10px 38px 10px 12px;font-variant-numeric:tabular-nums}
+.field select{padding-right:12px}
+.inwrap input[type="month"]{padding-right:10px}
+.inwrap input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)}
+.inwrap .unit{position:absolute;right:12px;color:var(--muted);font-size:.9rem;pointer-events:none}
+.field.invalid input{border-color:var(--err-fg)}
+.hint{font-size:.76rem;color:var(--muted)}
+.out{font-size:.84rem;color:var(--fg)}
+.out b{font-weight:600}
+.badge{font-size:.66rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:var(--surface-2);color:var(--muted);border-radius:5px;padding:2px 6px}
+.badge.on{background:var(--accent);color:var(--accent-fg)}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--surface-2)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:3px;background:var(--surface-2)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25);margin-top:-11px}
+input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type="range"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.btn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font:600 .9rem var(--font-b);min-height:44px;padding:8px 14px;border-radius:11px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.small{min-height:38px;padding:6px 11px;font-size:.84rem}
+.btn.danger{color:var(--err-fg)}
+.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.onetime{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:end}
+.onetime .del{min-height:50px;padding:0;font-size:1.2rem}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;font-weight:600;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:var(--surface-2);border:1.5px solid var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.switch input:checked{background:var(--accent);border-color:var(--accent)}
+.switch input:checked::after{transform:translateX(22px)}
+.switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.callout{background:var(--surface-2);border-radius:11px;padding:11px 12px;font-size:.88rem}
+.callout .big{font-family:var(--font-d);font-weight:800;font-size:1.4rem}
+
+/* Chart */
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 10px 8px;min-width:0}
+.readout{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;padding:0 4px 8px;min-height:2.6em}
+.readout .m{font-weight:700;font-family:var(--font-d)}
+.readout span i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px;background:var(--c)}
+#chart{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+#chart text{font:11px var(--font-b);fill:var(--muted)}
+
+/* Tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);max-height:70vh;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{padding:8px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--surface-2);font-weight:600;font-size:.72rem;color:var(--muted);z-index:1}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}
+th:first-child{background:var(--surface-2);z-index:2}
+tr.mark td{background:var(--info-bg);color:var(--info-fg)}
+tr.mark td:first-child{background:var(--info-bg)}
+td.zero{color:var(--muted)}
+
+/* Scenarios */
+.scen{display:flex;flex-direction:column;gap:8px}
+.scen-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.scen-item .n{font-weight:600}
+.scen-item .meta{font-size:.78rem;color:var(--muted)}
+.cmp td:first-child{white-space:normal;min-width:120px}
+.diff-good{color:var(--good);font-weight:600}
+.diff-bad{color:var(--err-fg);font-weight:600}
+.note{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+@media (min-width:640px){
+  .hero-stats{grid-template-columns:repeat(3,1fr)}
+  .free-date{font-size:3.2rem}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Zwei Hauskredite</p>
+      <h1>Tilgungsrechner</h1>
+    </div>
+    <p class="sub">Schätzung · kann von der Bankabrechnung abweichen</p>
+  </header>
+
+  <section id="hero" class="hero" aria-live="polite"></section>
+
+  <section class="section" aria-label="Eingaben">
+    <div class="tabs">
+      <div class="seg" role="tablist" id="tabs">
+        <button role="tab" data-act="tab" data-v="sh" id="tabbtn-sh"><span class="dot" style="background:var(--sh)"></span><span data-name="sh">Schwäbisch Hall</span></button>
+        <button role="tab" data-act="tab" data-v="geno" id="tabbtn-geno"><span class="dot" style="background:var(--geno)"></span><span data-name="geno">Genobank</span></button>
+        <button role="tab" data-act="tab" data-v="transfer" id="tabbtn-transfer">Umschichtung</button>
+      </div>
+    </div>
+    <div id="panel-sh" class="section" role="tabpanel"></div>
+    <div id="panel-geno" class="section" role="tabpanel" hidden></div>
+    <div id="panel-transfer" class="section" role="tabpanel" hidden></div>
+  </section>
+
+  <section class="section" aria-label="Verlauf">
+    <div class="section-head"><h2>Restschuld im Zeitverlauf</h2></div>
+    <div class="chartbox">
+      <div class="readout" id="readout"></div>
+      <svg id="chart" role="img" aria-label="Verlauf der Restschuld beider Kredite"></svg>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Szenarien">
+    <div class="section-head"><h2>Szenarien vergleichen</h2></div>
+    <div class="card">
+      <div class="field">
+        <label for="scen-name">Aktuelle Eingaben als Szenario speichern</label>
+        <div class="row" style="flex-wrap:nowrap">
+          <div class="inwrap" style="flex:1"><input id="scen-name" type="text" placeholder="z. B. Genobank komplett abzahlen" style="padding-right:12px"></div>
+          <button class="btn primary" data-act="saveScen">Speichern</button>
+        </div>
+      </div>
+      <div id="scen-list" class="scen"></div>
+      <div id="scen-cmp"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Tilgungsplan">
+    <div class="section-head"><h2>Tilgungsplan</h2></div>
+    <div class="seg" id="plan-tabs">
+      <button data-act="planTab" data-v="combined">Kombiniert</button>
+      <button data-act="planTab" data-v="sh"><span data-name="sh">Schwäbisch Hall</span></button>
+      <button data-act="planTab" data-v="geno"><span data-name="geno">Genobank</span></button>
+    </div>
+    <div class="seg" id="plan-view" style="max-width:260px">
+      <button data-act="planView" data-v="year">Jahre</button>
+      <button data-act="planView" data-v="month">Monate</button>
+    </div>
+    <div class="tablewrap" id="plan"></div>
+  </section>
+
+  <footer class="note">
+    <p><b>Hinweis:</b> Alle Werte sind eine Schätzung und können von der Abrechnung deiner Bank abweichen (z. B. durch Buchungstage, Zinsberechnungsmethode, Gebühren oder abweichend verbuchte Sondertilgungen). Gerechnet wird monatlich: Zinsen = Restschuld × Sollzins ÷ 12, auf Cent gerundet; die letzte Rate wird an die Restschuld angepasst. Deine Eingaben werden nur in diesem Browser gespeichert.</p>
+    <div class="row" style="margin-top:10px"><button class="btn small" data-act="reset" id="btn-reset">Beispielwerte wiederherstellen</button></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+// ---------- Hilfsfunktionen ----------
+const $ = s => document.querySelector(s);
+const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+const LS_KEY = 'tilgungsrechner.v1';
+const fEur = new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'});
+const fEur0 = new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR', maximumFractionDigits:0});
+const fN2 = new Intl.NumberFormat('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fN0 = new Intl.NumberFormat('de-DE', {maximumFractionDigits:0});
+const fP = new Intl.NumberFormat('de-DE', {minimumFractionDigits:2, maximumFractionDigits:3});
+const fPin = new Intl.NumberFormat('de-DE', {maximumFractionDigits:3, useGrouping:false});
+const eur = v => (v == null || !isFinite(v)) ? '–' : fEur.format(v);
+const eur0 = v => (v == null || !isFinite(v)) ? '–' : fEur0.format(v);
+const pct = v => (v == null || !isFinite(v)) ? '–' : fP.format(v) + ' %';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+function parseNum(s){
+  if (typeof s === 'number') return s;
+  s = String(s == null ? '' : s).trim().replace(/[\s€%]/g, '');
+  if (!s) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return isFinite(n) ? n : NaN;
+}
+const num = v => (v == null || v === '') ? NaN : parseNum(v);
+function parseMonth(s){
+  s = String(s || '').trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})/);
+  if (m) { const mo = +m[2]; if (mo >= 1 && mo <= 12) return +m[1] * 12 + mo - 1; }
+  m = s.match(/^(\d{1,2})[./-](\d{4})$/);
+  if (m) { const mo = +m[1]; if (mo >= 1 && mo <= 12) return +m[2] * 12 + mo - 1; }
+  return NaN;
+}
+const mStr = i => Math.floor(i / 12) + '-' + String(i % 12 + 1).padStart(2, '0');
+const mFmt = i => (i == null || !isFinite(i)) ? '–' : String(i % 12 + 1).padStart(2, '0') + '/' + Math.floor(i / 12);
+function dur(n){
+  if (n == null || !isFinite(n)) return '–';
+  n = Math.max(0, Math.round(n));
+  const y = Math.floor(n / 12), m = n % 12;
+  if (!y) return m + ' Mon.';
+  return y + ' J.' + (m ? ' ' + m + ' Mon.' : '');
+}
+const now = new Date();
+const nowIdx = now.getFullYear() * 12 + now.getMonth();
+
+// ---------- Zustand ----------
+function defaults(){
+  return {
+    v: 1,
+    loans: {
+      sh: { name:'Schwäbisch Hall', orig:250000, start:'2019-05', balance:200512.45, stand:'2026-11', pastST:0,
+            zins:1.45, master:'tilg', rate:822.92, tilg:2.5, fixedEnd:'2034-05', followZins:3.8, followRate:null,
+            annualST:2000, annualSTMonth:12, oneTime:[{date:'2028-06', amount:5000}], maxSTPct:5, target:'2040-12' },
+      geno: { name:'Genobank', orig:120000, start:'2020-10', balance:97361.39, stand:'2026-11', pastST:0,
+            zins:1.1, master:'tilg', rate:410, tilg:3, fixedEnd:'2030-10', followZins:4.0, followRate:700,
+            annualST:0, annualSTMonth:12, oneTime:[], maxSTPct:5, target:'2036-12', scenario:'A' }
+    },
+    transfer: { enabled:true, mode:'auto', amount:400 },
+    scenarios: [],
+    ui: { tab:'sh', planTab:'combined', planView:'year' }
+  };
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !d.loans || !d.loans.sh || !d.loans.geno) return null;
+    const def = defaults();
+    d.loans.sh = Object.assign(def.loans.sh, d.loans.sh);
+    d.loans.geno = Object.assign(def.loans.geno, d.loans.geno);
+    d.transfer = Object.assign(def.transfer, d.transfer || {});
+    d.ui = Object.assign(def.ui, d.ui || {});
+    d.scenarios = Array.isArray(d.scenarios) ? d.scenarios : [];
+    return d;
+  } catch (e) { return null; }
+}
+let saveT = 0;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }, 250);
+}
+let state = load() || defaults();
+
+// ---------- Rechenkern ----------
+function prep(L){
+  const P = {
+    name: L.name || '', orig: num(L.orig), balance: num(L.balance), pastST: num(L.pastST) || 0,
+    zins: num(L.zins), followZins: num(L.followZins), rate: num(L.rate), tilg: num(L.tilg), master: L.master,
+    startIdx: parseMonth(L.start), standIdx: parseMonth(L.stand), fixedIdx: parseMonth(L.fixedEnd),
+    annualST: Math.max(0, num(L.annualST) || 0), annualSTMonth: +L.annualSTMonth || 12,
+    maxSTPct: num(L.maxSTPct), scenario: L.scenario || 'A', targetIdx: parseMonth(L.target), oneMap: {}
+  };
+  if (P.master === 'tilg') { P.rateEff = r2(P.orig * (P.zins + P.tilg) / 1200); P.tilgEff = P.tilg; }
+  else { P.rateEff = r2(P.rate); P.tilgEff = P.orig > 0 ? P.rateEff * 1200 / P.orig - P.zins : NaN; }
+  const fr = num(L.followRate);
+  P.followRateEff = fr > 0 ? r2(fr) : P.rateEff;
+  P.followSet = fr > 0;
+  for (const o of (L.oneTime || [])) {
+    const i = parseMonth(o.date), a = num(o.amount);
+    if (isFinite(i) && a > 0) P.oneMap[i] = (P.oneMap[i] || 0) + a;
+  }
+  return P;
+}
+function validate(P){
+  const e = [];
+  if (!(P.orig > 0)) e.push('Ursprüngliche Darlehenssumme fehlt.');
+  if (!(P.balance >= 0)) e.push('Aktuelle Restschuld fehlt.');
+  if (!isFinite(P.startIdx)) e.push('Auszahlungsdatum fehlt.');
+  if (!isFinite(P.standIdx)) e.push('Stand der Restschuld fehlt.');
+  if (!isFinite(P.fixedIdx)) e.push('Ende der Zinsbindung fehlt.');
+  if (isFinite(P.startIdx) && isFinite(P.standIdx) && P.standIdx < P.startIdx) e.push('Der Stand der Restschuld liegt vor der Auszahlung.');
+  if (!(P.zins >= 0)) e.push('Sollzins fehlt.');
+  if (!(P.followZins >= 0)) e.push('Anschlusszins fehlt.');
+  if (!(P.rateEff > 0)) e.push('Monatliche Rate bzw. Tilgung fehlt.');
+  return e;
+}
+// Monatsgenaue Simulation ab dem Monat nach "Stand"
+function simulate(P, o){
+  o = o || {};
+  const first = P.standIdx + 1;
+  const pay1 = o.payment != null ? o.payment : P.pay1;
+  const pay2 = o.payment != null ? o.payment : P.pay2;
+  const limit = first + (o.maxMonths != null ? o.maxMonths : 720);
+  const hasEx = o.extraFrom != null && o.extraAmt > 0;
+  let B = r2(P.balance), m = first, totI = 0, totPay = 0, never = false, balAtFixed = 0;
+  const rows = [], stYear = {};
+  const cap = (P.orig > 0 ? P.orig : 0) * 3 + B;
+  while (B > 0.004) {
+    if (m >= limit || B > cap) { never = true; break; }
+    const inFixed = m <= P.fixedIdx;
+    const z = inFixed ? P.zins : P.followZins;
+    const p = inFixed ? pay1 : pay2;
+    const interest = r2(B * z / 1200);
+    let payment = p, principal = r2(p - interest);
+    if (principal >= B) { principal = B; payment = r2(B + interest); }
+    B = r2(B - principal);
+    const mon = m % 12 + 1, yr = Math.floor(m / 12);
+    let sp = 0;
+    if (P.annualST > 0 && mon === P.annualSTMonth) sp += P.annualST;
+    sp += P.oneMap[m] || 0;
+    sp = r2(Math.min(sp, Math.max(0, B))); B = r2(B - sp);
+    let ex = 0;
+    const exNom = (hasEx && m >= o.extraFrom) ? o.extraAmt : 0;
+    if (exNom > 0) { ex = r2(Math.min(exNom, Math.max(0, B))); B = r2(B - ex); }
+    if (sp + ex > 0) stYear[yr] = r2((stYear[yr] || 0) + sp + ex);
+    totI += interest; totPay += payment + sp + ex;
+    rows.push({ m, z, payment, interest, principal, special: sp, extra: ex, balance: B, nomRate: p, nomExtra: exNom });
+    if (m === P.fixedIdx) balAtFixed = B;
+    m++;
+  }
+  if (P.fixedIdx >= m && never) balAtFixed = B;
+  return { rows, first, never, end: B, payoff: never ? null : (rows.length ? rows[rows.length - 1].m : P.standIdx),
+           totI: r2(totI), totPay: r2(totPay), balAtFixed: P.fixedIdx < first ? null : balAtFixed, stYear };
+}
+// Rate, mit der die Restschuld genau im Zielmonat 0 € erreicht
+function solveRate(P, target, o){
+  const first = P.standIdx + 1;
+  if (!isFinite(target)) return { ok:false, msg:'Bitte ein Zieldatum eingeben.' };
+  if (target < first) return { ok:false, msg:'Das Zieldatum muss nach ' + mFmt(P.standIdx) + ' liegen.' };
+  const n = target - first + 1;
+  const endBal = p => simulate(P, Object.assign({}, o, { payment:p, maxMonths:n })).end;
+  if (endBal(0) <= 0.004) return { ok:true, rate:0, months:n };
+  let lo = 0, hi = P.balance * (1 + Math.max(P.zins, P.followZins, 0) / 1200) + 1;
+  for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (endBal(mid) > 0.004) lo = mid; else hi = mid; }
+  let rate = Math.ceil(hi * 100 - 1e-6) / 100;
+  if (endBal(rate) > 0.004) rate = r2(rate + 0.01);
+  return { ok:true, rate, months:n, tilg: P.orig > 0 ? rate * 1200 / P.orig - (target <= P.fixedIdx ? P.zins : P.zins) : NaN };
+}
+function rowAt(sim, m){ if (!sim) return null; const i = m - sim.first; return (i >= 0 && i < sim.rows.length) ? sim.rows[i] : null; }
+function balAt(sim, P, m){
+  if (!sim) return 0;
+  if (m < sim.first) return P.balance;
+  const i = m - sim.first;
+  if (i < sim.rows.length) return sim.rows[i].balance;
+  return sim.never ? sim.end : 0;
+}
+
+function computeAll(D){
+  const R = { sh:{}, geno:{} };
+  for (const k of ['sh', 'geno']) {
+    const P = prep(D.loans[k]);
+    R[k] = { P, errors: validate(P), warnings: [] };
+  }
+  const g = R.geno, s = R.sh;
+  // Genobank zuerst (ihr Ende bestimmt die Umschichtung)
+  if (!g.errors.length) {
+    const P = g.P; P.pay1 = P.rateEff; P.pay2 = P.followRateEff;
+    if (P.scenario === 'B') {
+      if (P.fixedIdx <= P.standIdx) g.warnings.push(['err', 'Szenario B: Die Zinsbindung ist bereits abgelaufen – bitte das Vertragsende prüfen.']);
+      else {
+        const q = solveRate(P, P.fixedIdx, {});
+        if (q.ok) { P.pay1 = P.pay2 = q.rate; g.req = q; } else g.warnings.push(['err', 'Szenario B: ' + q.msg]);
+      }
+    }
+    g.sim = simulate(P, {});
+  }
+  R.transfer = { active:false, freed:null, at:null };
+  if (g.sim && !g.sim.never && g.sim.rows.length) {
+    const last = g.sim.rows[g.sim.rows.length - 1];
+    R.transfer.freed = last.nomRate;
+    R.transfer.at = g.sim.payoff + 1;
+    if (D.transfer.enabled) {
+      const amt = D.transfer.mode === 'auto' ? last.nomRate : Math.max(0, num(D.transfer.amount) || 0);
+      R.transfer.amount = r2(amt);
+      R.transfer.active = amt > 0;
+    }
+  }
+  if (!s.errors.length) {
+    const P = s.P; P.pay1 = P.rateEff; P.pay2 = P.followRateEff;
+    s.opts = R.transfer.active ? { extraFrom:R.transfer.at, extraAmt:R.transfer.amount } : {};
+    s.sim = simulate(P, s.opts);
+    s.base = simulate(P, {});
+  }
+  if (g.sim) g.base = g.sim;
+  for (const k of ['sh', 'geno']) {
+    const x = R[k], P = x.P;
+    if (!x.sim) continue;
+    // bisher
+    const months = Math.max(0, P.standIdx - P.startIdx);
+    const repaid = r2(P.orig - P.balance);
+    const pastI = r2(months * P.rateEff + P.pastST - repaid);
+    x.past = { months, repaid, interest: pastI >= 0 ? pastI : null };
+    // Warnungen
+    const W = x.warnings;
+    if (P.balance > P.orig) W.push(['warn', 'Die aktuelle Restschuld ist höher als die ursprüngliche Darlehenssumme.']);
+    if (pastI < 0) W.push(['info', 'Bisher gezahlte Zinsen lassen sich nicht schätzen: Rate, Restschuld und bisherige Sondertilgungen passen nicht zusammen.']);
+    if (P.fixedIdx <= P.standIdx) W.push(['info', 'Die Zinsbindung ist bereits abgelaufen – gerechnet wird mit dem Anschlusszins.']);
+    const firstZ = (P.standIdx + 1 <= P.fixedIdx) ? P.zins : P.followZins;
+    const i0 = r2(P.balance * firstZ / 1200);
+    if (x.sim.never) {
+      if (P.pay1 <= i0 && P.balance > 0) W.push(['err', '<b>Kredit wird nie getilgt:</b> Die Rate (' + eur(P.pay1) + ') ist nicht höher als der Monatszins (' + eur(i0) + ').']);
+      else if (x.sim.balAtFixed > 0 && P.pay2 <= r2(x.sim.balAtFixed * P.followZins / 1200))
+        W.push(['err', '<b>Kredit wird nie getilgt:</b> Nach Ende der Zinsbindung (' + mFmt(P.fixedIdx) + ') deckt die Rate von ' + eur(P.pay2) + ' nicht die Zinsen von ' + eur(r2(x.sim.balAtFixed * P.followZins / 1200)) + ' bei ' + pct(P.followZins) + '. Bitte die Rate nach Zinsbindung erhöhen.']);
+      else W.push(['err', 'Der Kredit ist innerhalb von 60 Jahren nicht getilgt.']);
+    }
+    if (P.maxSTPct > 0) {
+      const lim = r2(P.orig * P.maxSTPct / 100);
+      const over = Object.keys(x.sim.stYear).filter(y => x.sim.stYear[y] > lim + 0.004);
+      if (over.length) {
+        const list = over.slice(0, 4).map(y => y + ': ' + eur0(x.sim.stYear[y])).join(', ') + (over.length > 4 ? ' …' : '');
+        W.push(['warn', '<b>Sondertilgungsrecht überschritten</b> (max. ' + eur0(lim) + ' pro Jahr = ' + fPin.format(P.maxSTPct) + ' %): ' + list + '.' + (k === 'sh' && R.transfer.active ? ' Die Umschichtung zählt hier als Sondertilgung – alternativ eine höhere Rate mit der Bank vereinbaren.' : '')]);
+      }
+    }
+  }
+  // Gesamt
+  R.ok = !!(s.sim && g.sim);
+  if (R.ok) {
+    const never = s.sim.never || g.sim.never;
+    R.never = never;
+    R.free = never ? null : Math.max(s.sim.payoff, g.sim.payoff);
+    R.freeBase = (s.base.never || g.sim.never) ? null : Math.max(s.base.payoff, g.sim.payoff);
+    R.intFuture = r2(s.sim.totI + g.sim.totI);
+    R.intFutureBase = r2(s.base.totI + g.sim.totI);
+    R.intPast = (s.past.interest != null && g.past.interest != null) ? r2(s.past.interest + g.past.interest) : null;
+    R.saved = r2(s.base.totI - s.sim.totI);
+    // Phasen der Gesamtrate
+    const m0 = Math.min(s.sim.first, g.sim.first);
+    const m1 = Math.max(s.sim.first + s.sim.rows.length, g.sim.first + g.sim.rows.length) - 1;
+    const ph = [];
+    for (let m = m0; m <= m1; m++) {
+      const a = rowAt(s.sim, m), b = rowAt(g.sim, m);
+      const shR = a ? a.nomRate : 0, ex = a ? a.nomExtra : 0, gR = b ? b.nomRate : 0;
+      const key = shR + '|' + ex + '|' + gR;
+      const last = ph[ph.length - 1];
+      if (last && last.key === key) last.to = m;
+      else ph.push({ key, from:m, to:m, sh:shR, ex, geno:gR, total: r2(shR + ex + gR) });
+    }
+    R.phases = ph;
+  }
+  return R;
+}
+function summary(R){
+  if (!R.ok) return null;
+  return { free:R.free, never:R.never, freeBase:R.freeBase, intFuture:R.intFuture, intTotal: R.intPast != null ? r2(R.intFuture + R.intPast) : null,
+           saved:R.saved, rateNow: R.phases.length ? R.phases[0].total : null, shFree:R.sh.sim.payoff, genoFree:R.geno.sim.payoff,
+           genoScen:R.geno.P.scenario, transfer:R.transfer.active ? R.transfer.amount : 0 };
+}
+
+// ---------- Formular ----------
+function fmtIn(v, t){
+  if (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) return '';
+  const n = num(v); if (!isFinite(n)) return String(v);
+  return t === 'money' ? fN2.format(n) : fPin.format(n);
+}
+function field(o){
+  // o: {scope, loan, k, label, t, val, slider:[min,max,step], hint, out, badge, ph, unit}
+  const id = (o.loan || o.scope) + '-' + o.k;
+  const data = (o.loan ? 'data-loan="' + o.loan + '"' : 'data-scope="' + o.scope + '"') + ' data-k="' + o.k + '"';
+  const unit = o.unit != null ? o.unit : (o.t === 'money' ? '€' : o.t === 'pct' ? '%' : '');
+  let input;
+  if (o.t === 'month') input = '<input id="i-' + id + '" type="month" ' + data + ' data-t="month" value="' + esc(o.val || '') + '" placeholder="JJJJ-MM">';
+  else if (o.t === 'text') input = '<input id="i-' + id + '" type="text" ' + data + ' data-t="text" value="' + esc(o.val) + '" style="padding-right:12px">';
+  else input = '<input id="i-' + id + '" type="text" inputmode="decimal" autocomplete="off" ' + data + ' data-t="' + o.t + '" value="' + esc(fmtIn(o.val, o.t)) + '" placeholder="' + esc(o.ph || '') + '">';
+  let slider = '';
+  if (o.slider) {
+    const sv = isFinite(num(o.val)) ? num(o.val) : o.slider[0];
+    slider = '<input type="range" id="r-' + id + '" ' + data + ' data-t="range" min="' + o.slider[0] + '" max="' + o.slider[1] + '" step="' + o.slider[2] + '" value="' + sv + '" aria-label="' + esc(o.label) + ' (Regler)">';
+  }
+  return '<div class="field" id="f-' + id + '"><label for="i-' + id + '">' + o.label + (o.badge ? ' <span class="badge" id="b-' + id + '">berechnet</span>' : '') + '</label>' +
+    '<div class="inwrap">' + input + (unit ? '<span class="unit">' + unit + '</span>' : '') + '</div>' + slider +
+    (o.out ? '<p class="out" id="o-' + id + '"></p>' : '') + (o.hint ? '<p class="hint">' + o.hint + '</p>' : '') + '</div>';
+}
+function rateMax(L){ const P = prep(L); return Math.max(1500, Math.ceil(Math.max(P.rateEff || 0, P.followRateEff || 0) * 3 / 100) * 100); }
+function renderLoanPanel(k){
+  const L = state.loans[k], isG = k === 'geno';
+  const B = isG && L.scenario === 'B';
+  const monthOpts = MONTHS.map((n, i) => '<option value="' + (i + 1) + '"' + (+L.annualSTMonth === i + 1 ? ' selected' : '') + '>' + n + '</option>').join('');
+  const rm = rateMax(L);
+  let h = '';
+  if (isG) h += '<div class="seg" id="geno-scen" aria-label="Szenario Genobank">' +
+    '<button data-act="scenario" data-v="A" aria-pressed="' + (!B) + '">A · Anschluss&shy;finanzierung</button>' +
+    '<button data-act="scenario" data-v="B" aria-pressed="' + B + '">B · Bis Vertragsende abzahlen</button></div>';
+  h += '<div id="kpi-' + k + '" class="section"></div>';
+  if (isG) h += '<div id="scenB-box"></div>';
+  // Darlehen
+  h += '<div class="card"><h3>Darlehen</h3>' +
+    field({loan:k, k:'name', label:'Bezeichnung', t:'text', val:L.name}) +
+    '<div class="grid2 stack">' +
+    field({loan:k, k:'orig', label:'Ursprüngliche Darlehenssumme', t:'money', val:L.orig}) +
+    field({loan:k, k:'start', label:'Auszahlung / Start', t:'month', val:L.start}) +
+    field({loan:k, k:'balance', label:'Aktuelle Restschuld', t:'money', val:L.balance}) +
+    field({loan:k, k:'stand', label:'Stand der Restschuld', t:'month', val:L.stand, hint:'Monat, nach dessen Rate die Restschuld gilt (z. B. aus dem Kontoauszug).'}) +
+    '</div>' +
+    field({loan:k, k:'pastST', label:'Bisher geleistete Sondertilgungen (gesamt, optional)', t:'money', val:L.pastST, hint:'Wird nur für die Schätzung der bisher gezahlten Zinsen genutzt.'}) +
+    '</div>';
+  // Zins & Rate
+  h += '<div class="card"><h3>Zins &amp; Rate</h3>' +
+    field({loan:k, k:'zins', label:'Sollzins p. a.', t:'pct', val:L.zins, slider:[0, 8, 0.05]}) +
+    (B ? '<p class="msg info">In Szenario B gilt ab ' + mFmt(parseMonth(L.stand) + 1) + ' die oben berechnete Rate. Die folgenden Felder beschreiben die bisherige Rate.</p>' : '') +
+    field({loan:k, k:'rate', label: B ? 'Bisherige monatliche Rate' : 'Monatliche Rate', t:'money', val:L.rate, slider:[0, rm, 5], badge:true, out:!B}) +
+    field({loan:k, k:'tilg', label:'Anfängliche Tilgung p. a.', t:'pct', val:L.tilg, slider:[0, 10, 0.1], badge:true, hint:'Rate und Tilgung hängen zusammen: Rate = Darlehenssumme × (Sollzins + Tilgung) ÷ 12. Was du zuletzt änderst, bleibt fest.'}) +
+    '</div>';
+  // Zinsbindung
+  h += '<div class="card"><h3>' + (isG ? 'Zinsbindung / Vertragsende' : 'Zinsbindung') + '</h3>' +
+    field({loan:k, k:'fixedEnd', label: isG ? 'Ende der Zinsbindung / Vertragsende' : 'Ende der Zinsbindung', t:'month', val:L.fixedEnd, hint:'Letzter Monat mit dem aktuellen Sollzins.', out:true}) +
+    (B ? '<p class="hint">In Szenario B ist die Genobank zum Vertragsende abbezahlt – Anschlusszins und Anschlussrate spielen keine Rolle.</p>' :
+      field({loan:k, k:'followZins', label:'Angenommener Anschlusszins p. a.', t:'pct', val:L.followZins, slider:[0, 9, 0.05]}) +
+      field({loan:k, k:'followRate', label:'Rate nach Zinsbindung', t:'money', val:L.followRate, ph:'wie bisher', slider:[0, rm, 5], hint:'Leer lassen = gleiche Rate wie bisher.', out:true})) +
+    '</div>';
+  // Sondertilgungen
+  h += '<div class="card"><h3>Sondertilgungen</h3>' +
+    '<div class="grid2">' +
+    field({loan:k, k:'annualST', label:'Jährlich', t:'money', val:L.annualST}) +
+    '<div class="field"><label for="i-' + k + '-annualSTMonth">im Monat</label><select id="i-' + k + '-annualSTMonth" data-loan="' + k + '" data-k="annualSTMonth" data-t="select">' + monthOpts + '</select></div>' +
+    '</div>' +
+    '<input type="range" id="r-' + k + '-annualST" data-loan="' + k + '" data-k="annualST" data-t="range" min="0" max="20000" step="250" value="' + (num(L.annualST) || 0) + '" aria-label="Jährliche Sondertilgung (Regler)">' +
+    '<div class="field"><label>Einmalzahlungen</label><div id="onetime-' + k + '" class="section" style="gap:8px"></div>' +
+    '<div class="row"><button class="btn small" data-act="addOne" data-loan="' + k + '">+ Einmalzahlung hinzufügen</button></div></div>' +
+    field({loan:k, k:'maxSTPct', label:'Sondertilgungsrecht pro Jahr (optional)', t:'pct', val:L.maxSTPct, hint:'In % der ursprünglichen Darlehenssumme. Bei Überschreitung erscheint eine Warnung.'}) +
+    '</div>';
+  // Wunschdatum
+  if (!B) h += '<div class="card"><h3>Wunschdatum → Rate</h3>' +
+    field({loan:k, k:'target', label:'Schuldenfrei bis', t:'month', val:L.target, hint:'Annahme: Die Rate bleibt auch nach Ende der Zinsbindung gleich (dann zum Anschlusszins).' + (k === 'sh' ? ' Die Umschichtung wird berücksichtigt.' : '')}) +
+    '<div id="tgt-' + k + '" class="callout"></div></div>';
+  $('#panel-' + k).innerHTML = h;
+  renderOneTime(k);
+}
+function renderOneTime(k){
+  const L = state.loans[k], box = $('#onetime-' + k);
+  if (!box) return;
+  if (!L.oneTime.length) { box.innerHTML = '<p class="hint">Keine Einmalzahlungen eingetragen.</p>'; return; }
+  box.innerHTML = L.oneTime.map((o, i) =>
+    '<div class="onetime">' +
+    '<div class="field"><label for="ot-' + k + '-' + i + '-d" class="hint">Monat</label><div class="inwrap"><input type="month" id="ot-' + k + '-' + i + '-d" data-loan="' + k + '" data-k="oneTime" data-i="' + i + '" data-f="date" data-t="month" value="' + esc(o.date) + '"></div></div>' +
+    '<div class="field"><label for="ot-' + k + '-' + i + '-a" class="hint">Betrag</label><div class="inwrap"><input type="text" inputmode="decimal" id="ot-' + k + '-' + i + '-a" data-loan="' + k + '" data-k="oneTime" data-i="' + i + '" data-f="amount" data-t="money" value="' + esc(fmtIn(o.amount, 'money')) + '"><span class="unit">€</span></div></div>' +
+    '<button class="btn del" data-act="delOne" data-loan="' + k + '" data-i="' + i + '" aria-label="Einmalzahlung entfernen">×</button></div>').join('');
+}
+function renderTransferPanel(){
+  const T = state.transfer;
+  $('#panel-transfer').innerHTML =
+    '<div class="card"><h3>Frei werdende Genobank-Rate</h3>' +
+    '<label class="switch" for="i-transfer-enabled"><span>In ' + esc(state.loans.sh.name || 'Schwäbisch Hall') + ' umschichten</span><input type="checkbox" id="i-transfer-enabled" data-scope="transfer" data-k="enabled" data-t="check"' + (T.enabled ? ' checked' : '') + '></label>' +
+    '<div id="transfer-opts" class="section"' + (T.enabled ? '' : ' hidden') + '>' +
+    '<div class="seg"><button data-act="tmode" data-v="auto" aria-pressed="' + (T.mode === 'auto') + '">Komplette Rate</button><button data-act="tmode" data-v="custom" aria-pressed="' + (T.mode === 'custom') + '">Eigener Betrag</button></div>' +
+    '<div id="transfer-amount"' + (T.mode === 'custom' ? '' : ' hidden') + '>' + field({scope:'transfer', k:'amount', label:'Zusätzlich pro Monat in ' + esc(state.loans.sh.name || 'Schwäbisch Hall'), t:'money', val:T.amount, slider:[0, 3000, 10]}) + '</div>' +
+    '</div>' +
+    '<div id="transfer-info" class="callout"></div>' +
+    '<p class="hint">Der Betrag fließt ab dem Monat nach der letzten Genobank-Rate jeden Monat als zusätzliche Tilgung in ' + esc(state.loans.sh.name || 'Schwäbisch Hall') + '.</p>' +
+    '</div>';
+}
+function renderForms(){
+  renderLoanPanel('sh'); renderLoanPanel('geno'); renderTransferPanel(); renderTabs(); syncNames();
+}
+function renderTabs(){
+  for (const t of ['sh', 'geno', 'transfer']) {
+    $('#panel-' + t).hidden = state.ui.tab !== t;
+    $('#tabbtn-' + t).setAttribute('aria-selected', String(state.ui.tab === t));
+  }
+  document.querySelectorAll('#plan-tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.ui.planTab)));
+  document.querySelectorAll('#plan-view button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.ui.planView)));
+}
+function syncNames(){
+  document.querySelectorAll('[data-name]').forEach(el => { el.textContent = state.loans[el.dataset.name].name || (el.dataset.name === 'sh' ? 'Kredit 1' : 'Kredit 2'); });
+}
+const nm = k => esc(state.loans[k].name || (k === 'sh' ? 'Kredit 1' : 'Kredit 2'));
+
+// ---------- Ausgabe ----------
+let R = null;
+function msgs(list){ return list.length ? '<div class="msgs">' + list.map(([l, t]) => '<p class="msg ' + l + '">' + t + '</p>').join('') + '</div>' : ''; }
+
+function renderHero(){
+  const h = $('#hero');
+  const errs = [];
+  for (const k of ['sh', 'geno']) R[k].errors.forEach(e => errs.push(['err', '<b>' + nm(k) + ':</b> ' + esc(e)]));
+  if (!R.ok) { h.innerHTML = '<p class="eyebrow">Komplett schuldenfrei am</p><div class="free-date">–</div>' + msgs(errs); return; }
+  const warns = errs.slice();
+  for (const k of ['sh', 'geno']) R[k].warnings.filter(w => w[0] !== 'info').forEach(w => warns.push([w[0], '<b>' + nm(k) + ':</b> ' + w[1]]));
+  let sub = '';
+  if (R.never) sub = 'Mit den aktuellen Raten wird nicht alles getilgt.';
+  else if (R.transfer.active && R.freeBase != null) {
+    const d = R.freeBase - R.free;
+    sub = 'Ohne Umschichtung: <b>' + mFmt(R.freeBase) + '</b>' + (d > 0 ? ' · ' + dur(d) + ' früher' : '');
+  } else if (R.transfer.active && R.freeBase == null) sub = 'Ohne Umschichtung wäre ' + nm('sh') + ' nicht getilgt.';
+  else sub = 'Umschichtung ist ausgeschaltet.';
+  const restMonths = R.free != null ? R.free - nowIdx : null;
+  let stats =
+    '<div class="hstat"><p class="eyebrow">Zinsen ab jetzt, beide Kredite</p><p class="v">' + eur0(R.intFuture) + '</p><p class="s">' + (R.intPast != null ? 'inkl. bisher gezahlter: ' + eur0(R.intFuture + R.intPast) : '') + '</p></div>' +
+    '<div class="hstat"><p class="eyebrow">Gesparte Zinsen</p><p class="v' + (R.saved > 0 ? ' good' : '') + '">' + eur0(R.saved) + '</p><p class="s">durch Umschichtung</p></div>' +
+    '<div class="hstat"><p class="eyebrow">Noch abzuzahlen</p><p class="v">' + eur0(R.sh.P.balance + R.geno.P.balance) + '</p><p class="s">' + (restMonths != null && restMonths > 0 ? 'in ' + dur(restMonths) : '') + '</p></div>';
+  const ph = R.phases.slice(0, 6).map(p => {
+    const parts = [];
+    if (p.sh) parts.push(nm('sh') + ' ' + eur0(p.sh));
+    if (p.ex) parts.push('+ ' + eur0(p.ex) + ' Umschichtung');
+    if (p.geno) parts.push(nm('geno') + ' ' + eur0(p.geno));
+    return '<div class="phase"><span class="when">' + mFmt(p.from) + (p.to > p.from ? '–' + mFmt(p.to) : '') + '</span><span class="split">' + parts.join(' · ') + '</span><span class="amt">' + eur(p.total) + '</span></div>';
+  }).join('');
+  h.innerHTML =
+    '<div><p class="eyebrow">Komplett schuldenfrei am</p><div class="free-date">' + (R.free != null ? mFmt(R.free) : 'nie') + '</div><p class="free-sub">' + sub + '</p></div>' +
+    '<div class="hero-stats">' + stats + '</div>' +
+    '<div class="phases"><p class="eyebrow">Gesamtrate pro Monat</p>' + ph + '</div>' + msgs(warns);
+}
+
+function renderKpis(k){
+  const x = R[k], box = $('#kpi-' + k);
+  if (!box) return;
+  if (x.errors.length) { box.innerHTML = msgs(x.errors.map(e => ['err', esc(e)])); return; }
+  const P = x.P, s = x.sim, r0 = s.rows[0];
+  const totalI = x.past.interest != null ? r2(x.past.interest + s.totI) : null;
+  const zi = r0 ? r0.interest : 0, ti = r0 ? r2(r0.nomRate - r0.interest) : 0;
+  const share = (zi + ti) > 0 ? Math.max(0, Math.min(100, zi / (zi + ti) * 100)) : 0;
+  const fixedTxt = s.balAtFixed == null ? 'bereits abgelaufen' : eur(s.balAtFixed);
+  let freeSub = s.payoff != null ? 'in ' + dur(s.payoff - P.standIdx) : 'nicht absehbar';
+  if (k === 'sh' && R.transfer.active && x.base) {
+    const d = (x.base.payoff != null && s.payoff != null) ? x.base.payoff - s.payoff : null;
+    freeSub = 'ohne Umschichtung ' + (x.base.payoff != null ? mFmt(x.base.payoff) : 'nie') + (d > 0 ? ' (' + dur(d) + ' später)' : '');
+  }
+  box.innerHTML =
+    '<div class="kpis">' +
+    '<div class="kpi"><p class="l">Aktuelle Restschuld</p><p class="v">' + eur(P.balance) + '</p><p class="s">Stand ' + mFmt(P.standIdx) + '</p></div>' +
+    '<div class="kpi"><p class="l">Schuldenfrei</p><p class="v">' + (s.payoff != null ? mFmt(s.payoff) : 'nie') + '</p><p class="s">' + freeSub + '</p></div>' +
+    '<div class="kpi wide"><p class="l">Monatliche Rate ' + (r0 ? '(' + mFmt(r0.m) + ')' : '') + '</p><p class="v">' + eur(r0 ? r0.nomRate : P.pay1) + '</p>' +
+      '<div class="splitbar" aria-hidden="true"><i class="zi" style="width:' + share + '%"></i><i class="ti" style="width:' + (100 - share) + '%"></i></div>' +
+      '<div class="legendrow"><span style="--c:color-mix(in srgb, var(--muted) 55%, var(--surface))">Zinsen ' + eur(zi) + '</span><span style="--c:var(--accent)">Tilgung ' + eur(ti) + '</span><span>Tilgungssatz aktuell ' + pct(P.balance > 0 && r0 ? ti * 1200 / P.balance : null) + '</span></div></div>' +
+    '<div class="kpi"><p class="l">Restschuld Ende Zinsbindung</p><p class="v">' + fixedTxt + '</p><p class="s">' + mFmt(P.fixedIdx) + '</p></div>' +
+    '<div class="kpi"><p class="l">Bisher gezahlte Zinsen</p><p class="v">' + eur(x.past.interest) + '</p><p class="s">geschätzt, ' + dur(x.past.months) + '</p></div>' +
+    '<div class="kpi"><p class="l">Bisher getilgt</p><p class="v">' + eur(x.past.repaid) + '</p><p class="s">' + (P.orig > 0 ? fN0.format(x.past.repaid / P.orig * 100) + ' % der Summe' : '') + '</p></div>' +
+    '<div class="kpi"><p class="l">Noch zu zahlende Zinsen</p><p class="v">' + eur(s.never ? null : s.totI) + '</p><p class="s">' + (s.never ? 'Kredit wird nicht getilgt' : 'bis zum Ende') + '</p></div>' +
+    '<div class="kpi"><p class="l">Gesamtkosten (Zinsen gesamt)</p><p class="v">' + eur(s.never ? null : totalI) + '</p><p class="s">bisher + künftig</p></div>' +
+    '<div class="kpi"><p class="l">Summe aller Zahlungen</p><p class="v">' + eur(s.never || totalI == null ? null : r2(P.orig + totalI)) + '</p><p class="s">Darlehen + Zinsen</p></div>' +
+    '</div>' + msgs(x.warnings.map(w => [w[0], w[1]]));
+}
+
+function renderDerived(){
+  for (const k of ['sh', 'geno']) {
+    const L = state.loans[k], x = R[k], P = x.P;
+    // Rate <-> Tilgung
+    const rateIn = $('#i-' + k + '-rate'), tilgIn = $('#i-' + k + '-tilg');
+    if (rateIn && document.activeElement !== rateIn && L.master === 'tilg') rateIn.value = isFinite(P.rateEff) ? fmtIn(P.rateEff, 'money') : '';
+    if (tilgIn && document.activeElement !== tilgIn && L.master === 'rate') tilgIn.value = isFinite(P.tilgEff) ? fPin.format(r2(P.tilgEff * 1000) / 1000) : '';
+    const rr = $('#r-' + k + '-rate'), tr = $('#r-' + k + '-tilg');
+    if (rr && document.activeElement !== rr && isFinite(P.rateEff)) rr.value = P.rateEff;
+    if (tr && document.activeElement !== tr && isFinite(P.tilgEff)) tr.value = P.tilgEff;
+    const br = $('#b-' + k + '-rate'), bt = $('#b-' + k + '-tilg');
+    if (br) { br.textContent = L.master === 'rate' ? 'fest' : 'berechnet'; br.classList.toggle('on', L.master === 'rate'); }
+    if (bt) { bt.textContent = L.master === 'tilg' ? 'fest' : 'berechnet'; bt.classList.toggle('on', L.master === 'tilg'); }
+    const ro = $('#o-' + k + '-rate');
+    if (ro) ro.innerHTML = x.sim ? (x.sim.payoff != null ? '→ schuldenfrei <b>' + mFmt(x.sim.payoff) + '</b> · Restlaufzeit ' + dur(x.sim.payoff - P.standIdx) : '→ <b>wird nie getilgt</b>') : '';
+    const fo = $('#o-' + k + '-fixedEnd');
+    if (fo) fo.innerHTML = x.sim ? (x.sim.balAtFixed == null ? 'Zinsbindung ist abgelaufen.' : 'Restschuld dann: <b>' + eur(x.sim.balAtFixed) + '</b>' + (isFinite(P.fixedIdx) ? ' · noch ' + dur(P.fixedIdx - P.standIdx) : '')) : '';
+    const fro = $('#o-' + k + '-followRate');
+    if (fro) fro.innerHTML = (x.sim && x.sim.balAtFixed > 0) ? 'Ab ' + mFmt(P.fixedIdx + 1) + ': ' + eur(P.pay2) + ' bei ' + pct(P.followZins) + ' – davon Zinsen ' + eur(r2(x.sim.balAtFixed * P.followZins / 1200)) : '';
+    // Wunschdatum
+    const tg = $('#tgt-' + k);
+    if (tg) {
+      if (!x.sim) tg.innerHTML = '<span class="hint">Bitte zuerst die Pflichtfelder ausfüllen.</span>';
+      else {
+        const q = solveRate(P, P.targetIdx, k === 'sh' ? (x.opts || {}) : {});
+        if (!q.ok) tg.innerHTML = '<span class="hint">' + esc(q.msg) + '</span>';
+        else {
+          const d = r2(q.rate - P.rateEff);
+          tg.innerHTML = '<p class="hint">Nötige Rate ab ' + mFmt(P.standIdx + 1) + ' für schuldenfrei bis ' + mFmt(P.targetIdx) + '</p>' +
+            '<p class="big">' + eur(q.rate) + '</p>' +
+            '<p>' + (d >= 0 ? eur(d) + ' mehr' : eur(-d) + ' weniger') + ' als jetzt · entspricht anfänglicher Tilgung von ' + pct(P.orig > 0 ? q.rate * 1200 / P.orig - P.zins : null) + '</p>' +
+            '<div class="row" style="margin-top:8px"><button class="btn small primary" data-act="applyTarget" data-loan="' + k + '" data-v="' + q.rate + '">Als Rate übernehmen</button></div>';
+        }
+      }
+    }
+  }
+  // Szenario B
+  const sb = $('#scenB-box'), g = R.geno;
+  if (sb) {
+    if (g.P.scenario === 'B' && g.req) {
+      const d = r2(g.req.rate - g.P.rateEff);
+      sb.innerHTML = '<div class="callout"><p class="hint">Benötigte Rate ab ' + mFmt(g.P.standIdx + 1) + ', damit die Restschuld zum ' + mFmt(g.P.fixedIdx) + ' bei 0 € liegt</p>' +
+        '<p class="big">' + eur(g.req.rate) + '</p><p>' + (d >= 0 ? '+' + eur(d) : eur(d)) + ' gegenüber der bisherigen Rate · entspricht anfänglicher Tilgung von ' + pct(g.P.orig > 0 ? g.req.rate * 1200 / g.P.orig - g.P.zins : null) + ' · ' + g.req.months + ' Raten</p></div>';
+    } else sb.innerHTML = '';
+  }
+  // Umschichtung
+  const ti = $('#transfer-info');
+  if (ti) {
+    const T = R.transfer;
+    if (T.at == null) ti.innerHTML = nm('geno') + ' wird mit den aktuellen Eingaben nicht getilgt – es wird keine Rate frei.';
+    else {
+      let t = nm('geno') + ' ist ' + mFmt(T.at - 1) + ' abbezahlt. Frei werdende Rate: <b>' + eur(T.freed) + '</b>.';
+      if (T.active) t += '<br>Ab ' + mFmt(T.at) + ' fließen <b>' + eur(T.amount) + '</b> pro Monat zusätzlich in ' + nm('sh') + '. Gesparte Zinsen: <b>' + eur(R.saved) + '</b>' + (R.sh.base && R.sh.sim && R.sh.base.payoff != null && R.sh.sim.payoff != null ? ', schuldenfrei ' + dur(R.sh.base.payoff - R.sh.sim.payoff) + ' früher.' : '.');
+      ti.innerHTML = t;
+    }
+    const ar = $('#r-transfer-amount');
+    if (ar && T.freed) ar.max = Math.max(1000, Math.ceil(T.freed * 2 / 100) * 100);
+  }
+}
+
+// ---------- Diagramm ----------
+let chartData = null;
+function buildChart(){
+  const svg = $('#chart');
+  const W = Math.max(280, svg.clientWidth || svg.parentNode.clientWidth - 20), H = W < 500 ? 230 : 280;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('height', H);
+  if (!R || !R.ok) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">Keine Daten – bitte Eingaben prüfen.</text>'; $('#readout').innerHTML = ''; chartData = null; return; }
+  const s = R.sh, g = R.geno;
+  const m0 = Math.min(s.P.standIdx, g.P.standIdx);
+  const ends = [s.sim, s.base, g.sim].map(x => x.first + x.rows.length);
+  const m1 = Math.max(m0 + 12, Math.max.apply(null, ends));
+  const data = [];
+  for (let m = m0; m <= m1; m++) {
+    const a = balAt(s.sim, s.P, m), b = balAt(g.sim, g.P, m), c = balAt(s.base, s.P, m);
+    data.push({ m, sh:a, geno:b, total:r2(a + b), base:r2(c + b) });
+  }
+  const pl = 46, pr = 10, pt = 10, pb = 24, iw = W - pl - pr, ih = H - pt - pb;
+  let maxY = Math.max.apply(null, data.map(d => Math.max(d.total, d.base)));
+  const rawStep = maxY / 4 || 1, mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const step = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= rawStep);
+  maxY = Math.ceil(maxY / step) * step || 1;
+  const x = m => pl + (m - m0) / (m1 - m0) * iw, y = v => pt + ih - v / maxY * ih;
+  let out = '';
+  for (let v = 0; v <= maxY + 1e-6; v += step) {
+    out += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--line)" stroke-width="1"/>';
+    out += '<text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v >= 1000 ? fN0.format(v / 1000) + ' T€' : fN0.format(v) + ' €') + '</text>';
+  }
+  const y0 = Math.floor(m0 / 12) + 1, y1 = Math.floor(m1 / 12);
+  const span = Math.max(1, y1 - y0 + 1), maxLabels = W < 420 ? 5 : 8;
+  const ys = [1, 2, 5, 10, 20].find(v => span / v <= maxLabels) || 20;
+  for (let yr = y0; yr <= y1; yr++) {
+    if ((yr % ys) !== 0 && ys > 1) continue;
+    const xx = x(yr * 12);
+    out += '<line x1="' + xx + '" x2="' + xx + '" y1="' + (pt + ih) + '" y2="' + (pt + ih + 4) + '" style="stroke:var(--muted)"/>';
+    out += '<text x="' + xx + '" y="' + (H - 6) + '" text-anchor="middle">' + yr + '</text>';
+  }
+  const path = key => data.map((d, i) => (i ? 'L' : 'M') + x(d.m).toFixed(1) + ' ' + y(d[key]).toFixed(1)).join('');
+  // Fläche unter Gesamt
+  out += '<path d="' + path('total') + 'L' + x(m1) + ' ' + y(0) + 'L' + x(m0) + ' ' + y(0) + 'Z" style="fill:var(--accent);opacity:.08"/>';
+  if (R.transfer.active) out += '<path d="' + path('base') + '" fill="none" style="stroke:var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+  out += '<path d="' + path('geno') + '" fill="none" style="stroke:var(--geno)" stroke-width="2.2" stroke-linejoin="round"/>';
+  out += '<path d="' + path('sh') + '" fill="none" style="stroke:var(--sh)" stroke-width="2.2" stroke-linejoin="round"/>';
+  out += '<path d="' + path('total') + '" fill="none" style="stroke:var(--total)" stroke-width="2.6" stroke-linejoin="round"/>';
+  if (R.transfer.active && R.transfer.at <= m1) {
+    const xx = x(R.transfer.at);
+    out += '<line x1="' + xx + '" x2="' + xx + '" y1="' + pt + '" y2="' + (pt + ih) + '" style="stroke:var(--accent)" stroke-width="1.5" stroke-dasharray="3 3"/>';
+    const anchor = xx > W - 110 ? 'end' : 'start', dx = anchor === 'end' ? -5 : 5;
+    out += '<text x="' + (xx + dx) + '" y="' + (pt + 12) + '" text-anchor="' + anchor + '" style="fill:var(--accent);font-weight:600">Umschichtung ' + mFmt(R.transfer.at) + '</text>';
+  }
+  if (R.free != null) {
+    out += '<circle cx="' + x(R.free) + '" cy="' + y(0) + '" r="4.5" style="fill:var(--total);stroke:var(--surface)" stroke-width="2"/>';
+  }
+  out += '<line id="guide" x1="0" x2="0" y1="' + pt + '" y2="' + (pt + ih) + '" style="stroke:var(--fg);opacity:.35" stroke-width="1" visibility="hidden"/>';
+  out += '<rect id="hit" x="' + pl + '" y="' + pt + '" width="' + iw + '" height="' + ih + '" fill="transparent"/>';
+  svg.innerHTML = out;
+  chartData = { data, x, m0, m1, pl, iw, W };
+  showReadout(R.transfer.active && R.transfer.at <= m1 ? R.transfer.at : m0, false);
+}
+function showReadout(m, guide){
+  if (!chartData) return;
+  const d = chartData.data[Math.max(0, Math.min(chartData.data.length - 1, m - chartData.m0))];
+  const gl = $('#guide');
+  if (gl) { if (guide) { const xx = chartData.x(d.m); gl.setAttribute('x1', xx); gl.setAttribute('x2', xx); gl.setAttribute('visibility', 'visible'); } else gl.setAttribute('visibility', 'hidden'); }
+  $('#readout').innerHTML = '<span class="m">' + mFmt(d.m) + '</span>' +
+    '<span style="--c:var(--total)"><i></i>Gesamt ' + eur0(d.total) + '</span>' +
+    '<span style="--c:var(--sh)"><i></i>' + nm('sh') + ' ' + eur0(d.sh) + '</span>' +
+    '<span style="--c:var(--geno)"><i></i>' + nm('geno') + ' ' + eur0(d.geno) + '</span>' +
+    (R.transfer.active ? '<span style="--c:var(--muted)"><i></i>ohne Umschichtung ' + eur0(d.base) + '</span>' : '');
+}
+function chartPointer(e){
+  if (!chartData) return;
+  const svg = $('#chart'), rect = svg.getBoundingClientRect();
+  const px = (e.clientX - rect.left) / rect.width * chartData.W;
+  const f = Math.max(0, Math.min(1, (px - chartData.pl) / chartData.iw));
+  showReadout(Math.round(chartData.m0 + f * (chartData.m1 - chartData.m0)), true);
+}
+
+// ---------- Tilgungsplan ----------
+function aggLoan(sim, view){
+  if (view === 'month') return sim.rows.map(r => ({ label:mFmt(r.m), m:r.m, pay:r.payment + r.special + r.extra, int:r.interest, tilg:r.principal + r.special + r.extra, st:r.special + r.extra, bal:r.balance }));
+  const map = new Map();
+  for (const r of sim.rows) {
+    const y = Math.floor(r.m / 12);
+    let a = map.get(y); if (!a) { a = { label:String(y), y, pay:0, int:0, tilg:0, st:0, bal:0 }; map.set(y, a); }
+    a.pay += r.payment + r.special + r.extra; a.int += r.interest; a.tilg += r.principal + r.special + r.extra; a.st += r.special + r.extra; a.bal = r.balance;
+  }
+  return Array.from(map.values());
+}
+function renderPlan(){
+  const box = $('#plan');
+  if (!R) return;
+  const tab = state.ui.planTab, view = state.ui.planView;
+  const c = v => '<td' + (Math.abs(v) < 0.005 ? ' class="zero"' : '') + '>' + fN2.format(v) + '</td>';
+  if (tab !== 'combined') {
+    const x = R[tab];
+    if (!x.sim) { box.innerHTML = '<p class="msg err" style="margin:10px">Bitte die Eingaben für ' + nm(tab) + ' vervollständigen.</p>'; return; }
+    const rows = aggLoan(x.sim, view);
+    const fixY = Math.floor(x.P.fixedIdx / 12), tY = R.transfer.active && tab === 'sh' ? R.transfer.at : null;
+    box.innerHTML = '<table><thead><tr><th>' + (view === 'year' ? 'Jahr' : 'Monat') + '</th><th>Zahlungen €</th><th>Zinsen €</th><th>Tilgung €</th><th>davon Sondertilg. €</th><th>Restschuld €</th></tr></thead><tbody>' +
+      rows.map(r => {
+        const mark = view === 'year' ? (r.y === fixY) : (r.m === x.P.fixedIdx || r.m === tY);
+        return '<tr' + (mark ? ' class="mark"' : '') + '><td>' + r.label + '</td>' + c(r.pay) + c(r.int) + c(r.tilg) + c(r.st) + c(r.bal) + '</tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="hint" style="padding:8px 10px">Markiert: ' + (view === 'year' ? 'Jahr' : 'Monat') + ' mit Ende der Zinsbindung' + (tY && view === 'month' ? ' bzw. Beginn der Umschichtung' : '') + '. ' + (tab === 'sh' && R.transfer.active ? 'Sondertilgungen enthalten die Umschichtung.' : '') + '</p>';
+    return;
+  }
+  if (!R.ok) { box.innerHTML = '<p class="msg err" style="margin:10px">Bitte die Eingaben vervollständigen.</p>'; return; }
+  const s = R.sh, g = R.geno;
+  const A = aggLoan(s.sim, view), B = aggLoan(g.sim, view);
+  const key = r => view === 'year' ? r.y : r.m;
+  const keys = Array.from(new Set(A.map(key).concat(B.map(key)))).sort((a, b) => a - b);
+  const mA = new Map(A.map(r => [key(r), r])), mB = new Map(B.map(r => [key(r), r]));
+  const balEnd = (sim, P, k) => balAt(sim, P, view === 'year' ? k * 12 + 11 : k);
+  const tKey = R.transfer.active ? (view === 'year' ? Math.floor(R.transfer.at / 12) : R.transfer.at) : null;
+  box.innerHTML = '<table><thead><tr><th>' + (view === 'year' ? 'Jahr' : 'Monat') + '</th><th>Zahlungen €</th><th>Zinsen €</th><th>Tilgung €</th><th>Rest ' + nm('sh') + ' €</th><th>Rest ' + nm('geno') + ' €</th><th>Rest gesamt €</th></tr></thead><tbody>' +
+    keys.map(k => {
+      const a = mA.get(k) || { pay:0, int:0, tilg:0 }, b = mB.get(k) || { pay:0, int:0, tilg:0 };
+      const bs = balEnd(s.sim, s.P, k), bg = balEnd(g.sim, g.P, k);
+      return '<tr' + (k === tKey ? ' class="mark"' : '') + '><td>' + (view === 'year' ? k : mFmt(k)) + '</td>' + c(a.pay + b.pay) + c(a.int + b.int) + c(a.tilg + b.tilg) + c(bs) + c(bg) + c(bs + bg) + '</tr>';
+    }).join('') + '</tbody></table>' +
+    (R.transfer.active ? '<p class="hint" style="padding:8px 10px">Markiert: Beginn der Umschichtung (' + mFmt(R.transfer.at) + ').</p>' : '');
+}
+
+// ---------- Szenarien ----------
+let pendingDel = null;
+function renderScenarios(){
+  const list = $('#scen-list'), cur = summary(R);
+  const fmtFree = s => !s ? '–' : (s.free != null ? mFmt(s.free) : 'nie');
+  if (!state.scenarios.length) {
+    list.innerHTML = '<p class="hint">Noch keine Szenarien gespeichert. Speichere zum Beispiel einmal Szenario A und einmal Szenario B der Genobank und vergleiche sie.</p>';
+  } else {
+    list.innerHTML = state.scenarios.map((sc, i) => {
+      const S = summary(computeAll(sc.data));
+      const d = (S && cur && S.intFuture != null && cur.intFuture != null) ? r2(S.intFuture - cur.intFuture) : null;
+      return '<div class="scen-item"><div style="min-width:0"><p class="n">' + esc(sc.name) + '</p><p class="meta">schuldenfrei ' + fmtFree(S) + ' · Zinsen ' + eur0(S && S.intFuture) +
+        (d != null && Math.abs(d) >= 1 ? ' · <span class="' + (d < 0 ? 'diff-good' : 'diff-bad') + '">' + (d > 0 ? '+' : '−') + eur0(Math.abs(d)) + ' vs. aktuell</span>' : '') + '</p></div>' +
+        '<div class="row" style="flex-wrap:nowrap"><button class="btn small" data-act="loadScen" data-i="' + i + '">Laden</button>' +
+        '<button class="btn small danger" data-act="delScen" data-i="' + i + '">' + (pendingDel === i ? 'Wirklich?' : 'Löschen') + '</button></div></div>';
+    }).join('');
+  }
+  // Vergleich
+  const cmp = $('#scen-cmp');
+  const opts = [{ v:'cur', n:'Aktuelle Eingaben' }].concat(state.scenarios.map((s, i) => ({ v:String(i), n:s.name })));
+  if (opts.length < 2) { cmp.innerHTML = ''; return; }
+  let a = state.ui.cmpA, b = state.ui.cmpB;
+  if (!opts.find(o => o.v === a)) a = opts.length > 2 ? '0' : 'cur';
+  if (!opts.find(o => o.v === b) || b === a) b = opts.find(o => o.v !== a).v;
+  state.ui.cmpA = a; state.ui.cmpB = b;
+  const sel = (id, val) => '<select id="' + id + '" data-cmp="1">' + opts.map(o => '<option value="' + o.v + '"' + (o.v === val ? ' selected' : '') + '>' + esc(o.n) + '</option>').join('') + '</select>';
+  const getS = v => v === 'cur' ? cur : summary(computeAll(state.scenarios[+v].data));
+  const SA = getS(a), SB = getS(b);
+  const name = v => v === 'cur' ? 'Aktuell' : esc(state.scenarios[+v].name);
+  const rowsDef = [
+    ['Komplett schuldenfrei', s => s && (s.free != null ? mFmt(s.free) : 'nie'), (x, y) => (x && y && x.free != null && y.free != null) ? y.free - x.free : null, d => (d > 0 ? '+' : '−') + dur(Math.abs(d))],
+    ['Zinsen ab jetzt (beide)', s => s && eur0(s.intFuture), (x, y) => (x && y) ? r2(y.intFuture - x.intFuture) : null, d => (d > 0 ? '+' : '−') + eur0(Math.abs(d))],
+    ['Zinsen gesamt inkl. bisher', s => s && eur0(s.intTotal), (x, y) => (x && y && x.intTotal != null && y.intTotal != null) ? r2(y.intTotal - x.intTotal) : null, d => (d > 0 ? '+' : '−') + eur0(Math.abs(d))],
+    ['Gesparte Zinsen (Umschichtung)', s => s && eur0(s.saved), null],
+    ['Gesamtrate am Anfang', s => s && eur0(s.rateNow), (x, y) => (x && y) ? r2(y.rateNow - x.rateNow) : null, d => (d > 0 ? '+' : '−') + eur0(Math.abs(d)), true],
+    [nm('sh') + ' schuldenfrei', s => s && (s.shFree != null ? mFmt(s.shFree) : 'nie'), null],
+    [nm('geno') + ' schuldenfrei', s => s && (s.genoFree != null ? mFmt(s.genoFree) : 'nie'), null],
+    [nm('geno') + '-Szenario', s => s && (s.genoScen === 'B' ? 'B · abzahlen' : 'A · Anschluss'), null]
+  ];
+  cmp.innerHTML = '<div class="section" style="gap:10px"><h3>Nebeneinander</h3><div class="grid2">' +
+    '<div class="field"><label for="cmpA">Szenario 1</label>' + sel('cmpA', a) + '</div>' +
+    '<div class="field"><label for="cmpB">Szenario 2</label>' + sel('cmpB', b) + '</div></div>' +
+    '<div class="tablewrap"><table class="cmp"><thead><tr><th></th><th>' + name(a) + '</th><th>' + name(b) + '</th><th>Differenz</th></tr></thead><tbody>' +
+    rowsDef.map(([l, f, df, ff, neutral]) => {
+      const d = df ? df(SA, SB) : null;
+      const cls = (d == null || Math.abs(d) < 0.5 || neutral) ? '' : (d < 0 ? 'diff-good' : 'diff-bad');
+      return '<tr><td>' + l + '</td><td>' + (f(SA) || '–') + '</td><td>' + (f(SB) || '–') + '</td><td class="' + cls + '">' + (d == null ? '' : Math.abs(d) < 0.5 ? '±0' : ff(d)) + '</td></tr>';
+    }).join('') + '</tbody></table></div><p class="hint">Differenz = Szenario 2 minus Szenario 1. Grün = günstiger bzw. früher.</p></div>';
+}
+
+// ---------- Ablauf ----------
+let raf = 0;
+function recalc(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }
+function update(){
+  R = computeAll(state);
+  renderHero();
+  renderKpis('sh'); renderKpis('geno');
+  renderDerived();
+  buildChart();
+  renderPlan();
+  renderScenarios();
+  save();
+}
+function markInvalid(el, bad){ const f = el.closest('.field'); if (f) f.classList.toggle('invalid', !!bad); }
+
+document.addEventListener('input', e => {
+  const el = e.target, t = el.dataset.t;
+  if (el.id === 'scen-name') return;
+  if (!t) return;
+  const k = el.dataset.k;
+  let target;
+  if (el.dataset.loan) target = state.loans[el.dataset.loan];
+  else if (el.dataset.scope === 'transfer') target = state.transfer;
+  else return;
+  if (k === 'oneTime') {
+    const o = target.oneTime[+el.dataset.i]; if (!o) return;
+    if (el.dataset.f === 'date') o.date = el.value; else { const v = parseNum(el.value); o.amount = isFinite(v) ? v : null; markInvalid(el, el.value.trim() && !isFinite(v)); }
+    recalc(); return;
+  }
+  let v;
+  if (t === 'check') v = el.checked;
+  else if (t === 'text') v = el.value;
+  else if (t === 'month') { v = el.value; markInvalid(el, v && !isFinite(parseMonth(v))); }
+  else if (t === 'select') v = +el.value;
+  else if (t === 'range') {
+    v = +el.value;
+    const pair = $('#i-' + (el.dataset.loan || el.dataset.scope) + '-' + k);
+    if (pair) { pair.value = fmtIn(v, pair.dataset.t); markInvalid(pair, false); }
+  } else {
+    const raw = el.value.trim();
+    v = raw === '' ? null : parseNum(raw);
+    markInvalid(el, raw !== '' && !isFinite(v));
+    if (raw !== '' && !isFinite(v)) return;
+    const rg = $('#r-' + (el.dataset.loan || el.dataset.scope) + '-' + k);
+    if (rg && v != null) rg.value = v;
+  }
+  if (k === 'rate') target.master = 'rate';
+  if (k === 'tilg') target.master = 'tilg';
+  target[k] = v;
+  if (k === 'name') syncNames();
+  if (k === 'enabled') $('#transfer-opts').hidden = !v;
+  recalc();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.cmp) { state.ui[el.id] = el.value; renderScenarios(); save(); return; }
+  if (el.dataset && (el.dataset.t === 'money' || el.dataset.t === 'pct')) {
+    const v = parseNum(el.value);
+    if (isFinite(v)) el.value = fmtIn(v, el.dataset.t);
+  }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  if (act !== 'delScen' && pendingDel != null) { pendingDel = null; }
+  if (act === 'tab') { state.ui.tab = v; renderTabs(); save(); return; }
+  if (act === 'planTab') { state.ui.planTab = v; renderTabs(); renderPlan(); save(); return; }
+  if (act === 'planView') { state.ui.planView = v; renderTabs(); renderPlan(); save(); return; }
+  if (act === 'scenario') { state.loans.geno.scenario = v; renderLoanPanel('geno'); recalc(); return; }
+  if (act === 'tmode') { state.transfer.mode = v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#transfer-amount').hidden = v !== 'custom'; recalc(); return; }
+  if (act === 'addOne') {
+    const L = state.loans[b.dataset.loan];
+    L.oneTime.push({ date: mStr((parseMonth(L.stand) || nowIdx) + 12), amount: 5000 });
+    renderOneTime(b.dataset.loan); recalc(); return;
+  }
+  if (act === 'delOne') { state.loans[b.dataset.loan].oneTime.splice(+b.dataset.i, 1); renderOneTime(b.dataset.loan); recalc(); return; }
+  if (act === 'applyTarget') {
+    const L = state.loans[b.dataset.loan];
+    L.rate = +v; L.master = 'rate'; L.followRate = null;
+    renderLoanPanel(b.dataset.loan); recalc(); return;
+  }
+  if (act === 'saveScen') {
+    const inp = $('#scen-name');
+    const name = inp.value.trim() || ('Szenario ' + (state.scenarios.length + 1));
+    state.scenarios.push({ name, savedAt: Date.now(), data: JSON.parse(JSON.stringify({ loans: state.loans, transfer: state.transfer })) });
+    inp.value = '';
+    state.ui.cmpB = String(state.scenarios.length - 1);
+    renderScenarios(); save();
+    b.textContent = 'Gespeichert'; setTimeout(() => { b.textContent = 'Speichern'; }, 1400);
+    return;
+  }
+  if (act === 'loadScen') {
+    const sc = state.scenarios[+b.dataset.i]; if (!sc) return;
+    const def = defaults(), d = JSON.parse(JSON.stringify(sc.data));
+    state.loans = { sh:Object.assign(def.loans.sh, d.loans.sh), geno:Object.assign(def.loans.geno, d.loans.geno) };
+    state.transfer = Object.assign(def.transfer, d.transfer);
+    renderForms(); recalc();
+    b.textContent = 'Geladen'; return;
+  }
+  if (act === 'delScen') {
+    const i = +b.dataset.i;
+    if (pendingDel === i) { state.scenarios.splice(i, 1); pendingDel = null; state.ui.cmpA = 'cur'; state.ui.cmpB = null; }
+    else pendingDel = i;
+    renderScenarios(); save(); return;
+  }
+  if (act === 'reset') {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Wirklich? Eingaben werden überschrieben'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Beispielwerte wiederherstellen'; }, 4000); return; }
+    const keep = state.scenarios, def = defaults();
+    state = def; state.scenarios = keep;
+    b.dataset.armed = ''; b.textContent = 'Beispielwerte wiederherstellen';
+    renderForms(); recalc(); return;
+  }
+});
+const chartEl = $('#chart');
+chartEl.addEventListener('pointermove', chartPointer);
+chartEl.addEventListener('pointerdown', chartPointer);
+let rT = 0, lastW = 0;
+window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { const w = chartEl.clientWidth; if (w !== lastW) { lastW = w; buildChart(); } }, 150); });
+
+renderForms();
+update();
+lastW = chartEl.clientWidth;
+})();
+</script>
