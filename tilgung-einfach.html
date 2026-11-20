@@ -1,0 +1,271 @@
+<title>Tilgung kompakt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: eine Spalte. Oben Gesamtergebnis, darunter je Kredit eine Karte mit Eingaben und Ergebnis. */
+:root{
+  --bg:#F2F5F5; --surface:#FFFFFF; --surface-2:#E8EEEE; --fg:#13232A; --muted:#56676D; --line:#D3DDDE;
+  --accent:#0E7C74; --accent-fg:#FFFFFF; --hero:#0F3B3C; --hero-fg:#F1F7F6; --hero-muted:#A6C3C0; --hero-line:#2A5859;
+  --c1:#2F5FB3; --c2:#C2701A; --err-bg:#FCE6E6; --err-fg:#931B1B;
+  --font-d:"Manrope","Segoe UI",system-ui,sans-serif; --font-b:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C1416; --surface:#142126; --surface-2:#1B2B31; --fg:#E3EDEE; --muted:#94A7AC; --line:#2A3B41;
+  --accent:#3DB7A9; --accent-fg:#05201C; --hero:#123637; --hero-fg:#EAF4F3; --hero-muted:#9CBDB9; --hero-line:#2B5455;
+  --c1:#7FA7F0; --c2:#F0A653; --err-bg:#3D1B1B; --err-fg:#F6B5B5; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0C1416; --surface:#142126; --surface-2:#1B2B31; --fg:#E3EDEE; --muted:#94A7AC; --line:#2A3B41;
+  --accent:#3DB7A9; --accent-fg:#05201C; --hero:#123637; --hero-fg:#EAF4F3; --hero-muted:#9CBDB9; --hero-line:#2B5455;
+  --c1:#7FA7F0; --c2:#F0A653; --err-bg:#3D1B1B; --err-fg:#F6B5B5; color-scheme:dark; }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-b);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.app{max-width:640px;margin:0 auto;padding-block:12px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--font-d);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:1.3rem} h2{font-size:1.1rem}
+p{margin:0}
+.eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.sub{color:var(--muted);font-size:.85rem}
+.hero{background:var(--hero);color:var(--hero-fg);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.hero .eyebrow{color:var(--hero-muted)}
+.big{font-family:var(--font-d);font-weight:800;font-size:2.5rem;line-height:1}
+.hstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hstats div{border-top:1px solid var(--hero-line);padding-top:9px;min-width:0}
+.hstats .v{font-family:var(--font-d);font-weight:700;font-size:1.2rem}
+.hstats .s{color:var(--hero-muted);font-size:.78rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h2{display:flex;align-items:center;gap:8px}
+.card h2 i{width:11px;height:11px;border-radius:50%;background:var(--c);display:inline-block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2>*{min-width:0}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:.82rem;font-weight:600}
+.inwrap{position:relative;display:flex;align-items:center}
+.inwrap input{width:100%;min-height:50px;font:500 16px var(--font-b);color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:10px 34px 10px 12px;font-variant-numeric:tabular-nums}
+.inwrap input[type="month"],.inwrap input.plain{padding-right:10px}
+.inwrap input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)}
+.inwrap .unit{position:absolute;right:12px;color:var(--muted);pointer-events:none}
+.field.invalid input{border-color:var(--err-fg)}
+.st{display:grid;grid-template-columns:1fr 1fr 46px;gap:8px;align-items:end}
+.btn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font:600 .9rem var(--font-b);min-height:44px;padding:8px 14px;border-radius:11px;cursor:pointer}
+.btn.del{min-height:50px;padding:0;font-size:1.2rem}
+.btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.res div{background:var(--surface-2);padding:10px 12px;min-width:0}
+.res .l{font-size:.75rem;color:var(--muted)}
+.res .v{font-family:var(--font-d);font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+.res .s{font-size:.74rem;color:var(--muted)}
+.res .hi{grid-column:1 / -1}
+.res .hi .v{font-size:1.5rem}
+.msg{background:var(--err-bg);color:var(--err-fg);border-radius:10px;padding:8px 11px;font-size:.85rem}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:.9rem;min-height:36px;display:flex;align-items:center}
+.tablewrap{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:var(--muted);font-size:.72rem;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.now td{font-weight:700}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;cursor:pointer;min-height:44px}
+.switch input{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:var(--surface-2);border:1.5px solid var(--line);position:relative;flex:none;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.switch input:checked{background:var(--accent);border-color:var(--accent)}
+.switch input:checked::after{transform:translateX(22px)}
+.note{font-size:.8rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <header>
+    <p class="eyebrow">Zwei Hauskredite · einfach</p>
+    <h1>Tilgung kompakt</h1>
+    <p class="sub">Aus Darlehensbetrag, Sollzins, Rate, erster Rate und Sonderzahlungen wird die Restschuld von heute berechnet.</p>
+  </header>
+  <section class="hero" id="hero" aria-live="polite"></section>
+  <div id="loans" style="display:flex;flex-direction:column;gap:18px"></div>
+  <div class="card">
+    <label class="switch" for="chain"><span>Rate des zuerst abbezahlten Kredits danach in den anderen stecken</span><input type="checkbox" id="chain"></label>
+    <p class="note" id="chain-info"></p>
+  </div>
+  <p class="note"><b>Hinweis:</b> Schätzung. Zinsen = Restschuld × Sollzins ÷ 12 pro Monat, auf Cent gerundet; die erste Rate wird einen Monat nach Auszahlung angenommen, die Sonderzahlung nach der Rate des jeweiligen Monats verbucht. Die Bankabrechnung kann abweichen. Als „heute“ gilt der Stand nach der Rate im laufenden Monat. Eingaben bleiben nur in diesem Browser gespeichert.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+const KEY = 'tilgung-einfach.v1';
+const fE = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+const fE0 = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const fN2 = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fP = new Intl.NumberFormat('de-DE',{maximumFractionDigits:3,useGrouping:false});
+const eur = v => v == null || !isFinite(v) ? '–' : fE.format(v);
+const eur0 = v => v == null || !isFinite(v) ? '–' : fE0.format(v);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pn(s){ if (typeof s === 'number') return s; s = String(s||'').trim().replace(/[\s€%]/g,''); if (!s) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g,'').replace(',','.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+  const n = Number(s); return isFinite(n) ? n : NaN; }
+function pm(s){ s = String(s||'').trim(); let m = s.match(/^(\d{4})-(\d{1,2})/); if (m && +m[2]>=1 && +m[2]<=12) return +m[1]*12 + +m[2]-1;
+  m = s.match(/^(\d{1,2})[./-](\d{4})$/); if (m && +m[1]>=1 && +m[1]<=12) return +m[2]*12 + +m[1]-1; return NaN; }
+const mF = i => i == null || !isFinite(i) ? '–' : String(i%12+1).padStart(2,'0') + '/' + Math.floor(i/12);
+const mS = i => Math.floor(i/12) + '-' + String(i%12+1).padStart(2,'0');
+function dur(n){ n = Math.max(0, Math.round(n)); const y = Math.floor(n/12), m = n%12; return y ? y + ' J.' + (m ? ' ' + m + ' Mon.' : '') : m + ' Mon.'; }
+const D = new Date(), NOW = D.getFullYear()*12 + D.getMonth();
+
+function defaults(){ return { chain:false, loans:[
+  { name:'Schwäbisch Hall', amount:250000, zins:1.45, rate:822.92, first:'2019-06', st:[{date:'2023-12', amount:5000}] },
+  { name:'Genobank', amount:120000, zins:1.1, rate:410, first:'2020-11', st:[] } ] }; }
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
+if (!S || !Array.isArray(S.loans) || S.loans.length !== 2) S = defaults();
+let sT = 0;
+function save(){ clearTimeout(sT); sT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }, 250); }
+
+// Monatsgenaue Rechnung ab der ersten Rate
+function calc(L, extra){
+  const A = pn(L.amount), z = pn(L.zins), p = pn(L.rate), f = pm(L.first);
+  const err = [];
+  if (!(A > 0)) err.push('Darlehensbetrag fehlt.');
+  if (!(z >= 0)) err.push('Sollzins fehlt.');
+  if (!(p > 0)) err.push('Monatliche Rate fehlt.');
+  if (!isFinite(f)) err.push('Monat der ersten Rate fehlt.');
+  if (err.length) return { err };
+  if (r2(A * z / 1200) >= p) return { err:['Die Rate (' + eur(p) + ') ist nicht höher als der Monatszins (' + eur(r2(A*z/1200)) + ') – der Kredit wird so nie getilgt.'] };
+  const stMap = {};
+  for (const s of L.st || []) { const i = pm(s.date), a = pn(s.amount); if (isFinite(i) && a > 0) stMap[i] = (stMap[i]||0) + a; }
+  let B = A, m = f; const rows = [];
+  let paidI = 0, paid = 0, futI = 0, nowRow = null, balNow = A;
+  while (B > 0.004 && m < f + 720) {
+    const I = r2(B * z / 1200);
+    let pr = r2(p - I), pay = p;
+    if (pr >= B) { pr = B; pay = r2(B + I); }
+    B = r2(B - pr);
+    let sp = Math.min(stMap[m] || 0, B); B = r2(B - sp);
+    let ex = 0; if (extra && m >= extra.from) { ex = Math.min(extra.amt, B); B = r2(B - ex); }
+    rows.push({ m, I, pr, pay, sp: r2(sp + ex), B });
+    if (m <= NOW) { paidI += I; paid += pay + sp + ex; balNow = B; nowRow = rows[rows.length-1]; } else futI += I;
+    m++;
+  }
+  const never = B > 0.004;
+  const end = rows.length ? rows[rows.length-1].m : f;
+  const next = rows.find(r => r.m > NOW);
+  return { A, z, p, f, rows, never, end, balNow: f > NOW ? A : balNow, paidI: r2(paidI), paid: r2(paid), futI: r2(futI),
+    totI: r2(paidI + futI), next, started: f <= NOW };
+}
+
+function fmtIn(v, money){ const n = pn(v); return isFinite(n) ? (money ? fN2.format(n) : fP.format(n)) : ''; }
+function field(i, k, label, val, kind){
+  const id = 'f' + i + k;
+  if (kind === 'month') return '<div class="field"><label for="' + id + '">' + label + '</label><div class="inwrap"><input type="month" id="' + id + '" data-i="' + i + '" data-k="' + k + '" value="' + esc(val) + '" placeholder="JJJJ-MM"></div></div>';
+  if (kind === 'text') return '<div class="field"><label for="' + id + '">' + label + '</label><div class="inwrap"><input type="text" class="plain" id="' + id + '" data-i="' + i + '" data-k="' + k + '" value="' + esc(val) + '"></div></div>';
+  return '<div class="field"><label for="' + id + '">' + label + '</label><div class="inwrap"><input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" data-i="' + i + '" data-k="' + k + '" data-num="' + kind + '" value="' + esc(fmtIn(val, kind === 'money')) + '"><span class="unit">' + (kind === 'money' ? '€' : '%') + '</span></div></div>';
+}
+function renderInputs(){
+  $('#loans').innerHTML = S.loans.map((L, i) =>
+    '<section class="card" aria-label="' + esc(L.name) + '"><h2><i style="--c:var(--c' + (i+1) + ')"></i><span id="n' + i + '">' + esc(L.name || ('Kredit ' + (i+1))) + '</span></h2>' +
+    field(i, 'name', 'Bezeichnung', L.name, 'text') +
+    '<div class="grid2">' + field(i, 'amount', 'Darlehen aufgenommen', L.amount, 'money') + field(i, 'zins', 'Sollzins p. a.', L.zins, 'pct') +
+    field(i, 'rate', 'Monatliche Rate', L.rate, 'money') + field(i, 'first', 'Erste Rate', L.first, 'month') + '</div>' +
+    '<div class="field"><label>Sonderzahlungen</label><div id="st' + i + '" style="display:flex;flex-direction:column;gap:8px"></div>' +
+    '<div><button class="btn" data-act="addSt" data-i="' + i + '">+ Sonderzahlung</button></div></div>' +
+    '<div id="r' + i + '"></div></section>').join('');
+  S.loans.forEach((_, i) => renderSt(i));
+  $('#chain').checked = !!S.chain;
+}
+function renderSt(i){
+  const L = S.loans[i], box = $('#st' + i);
+  box.innerHTML = L.st.length ? L.st.map((s, j) =>
+    '<div class="st"><div class="field"><label for="s' + i + 'd' + j + '" class="note">Monat</label><div class="inwrap"><input type="month" id="s' + i + 'd' + j + '" data-i="' + i + '" data-st="' + j + '" data-f="date" value="' + esc(s.date) + '"></div></div>' +
+    '<div class="field"><label for="s' + i + 'a' + j + '" class="note">Betrag</label><div class="inwrap"><input type="text" inputmode="decimal" id="s' + i + 'a' + j + '" data-i="' + i + '" data-st="' + j + '" data-f="amount" data-num="money" value="' + esc(fmtIn(s.amount, true)) + '"><span class="unit">€</span></div></div>' +
+    '<button class="btn del" data-act="delSt" data-i="' + i + '" data-j="' + j + '" aria-label="Sonderzahlung entfernen">×</button></div>').join('')
+    : '<p class="note">Keine Sonderzahlung eingetragen.</p>';
+}
+
+function yearTable(c){
+  const map = new Map();
+  for (const r of c.rows) { const y = Math.floor(r.m/12); let a = map.get(y); if (!a) map.set(y, a = { y, pay:0, I:0, t:0, sp:0, B:0 });
+    a.pay += r.pay + r.sp; a.I += r.I; a.t += r.pr + r.sp; a.sp += r.sp; a.B = r.B; }
+  const ny = Math.floor(NOW/12);
+  return '<details><summary>Jahresübersicht</summary><div class="tablewrap"><table><thead><tr><th>Jahr</th><th>Gezahlt €</th><th>Zinsen €</th><th>Tilgung €</th><th>Sonderz. €</th><th>Restschuld €</th></tr></thead><tbody>' +
+    Array.from(map.values()).map(a => '<tr' + (a.y === ny ? ' class="now"' : '') + '><td>' + a.y + '</td><td>' + fN2.format(a.pay) + '</td><td>' + fN2.format(a.I) + '</td><td>' + fN2.format(a.t) + '</td><td>' + fN2.format(a.sp) + '</td><td>' + fN2.format(a.B) + '</td></tr>').join('') +
+    '</tbody></table></div></details>';
+}
+function renderResult(i, c, base){
+  const box = $('#r' + i);
+  if (c.err) { box.innerHTML = c.err.map(e => '<p class="msg">' + esc(e) + '</p>').join(''); return; }
+  const n = c.next;
+  const chainNote = base && !base.err && base.end !== c.end ? '<p class="s">ohne Umschichtung ' + mF(base.end) + '</p>' : '';
+  box.innerHTML = '<div class="res">' +
+    '<div class="hi"><p class="l">Restschuld heute (nach Rate ' + mF(Math.min(NOW, c.end)) + ')</p><p class="v">' + eur(c.balNow) + '</p><p class="s">' + (c.started ? 'getilgt: ' + eur(r2(c.A - c.balNow)) + ' (' + fP.format(Math.round((c.A - c.balNow) / c.A * 1000) / 10) + ' %)' : 'erste Rate noch nicht gezahlt') + '</p></div>' +
+    '<div><p class="l">Bisher gezahlt</p><p class="v">' + eur(c.paid) + '</p><p class="s">Raten + Sonderzahlungen</p></div>' +
+    '<div><p class="l">davon Zinsen</p><p class="v">' + eur(c.paidI) + '</p><p class="s">bis heute</p></div>' +
+    '<div><p class="l">Schuldenfrei</p><p class="v">' + (c.never ? 'nie' : mF(c.end)) + '</p>' + (c.never ? '' : '<p class="s">noch ' + dur(c.end - NOW) + '</p>') + chainNote + '</div>' +
+    '<div><p class="l">Noch zu zahlende Zinsen</p><p class="v">' + eur(c.futI) + '</p><p class="s">Zinsen gesamt ' + eur(c.totI) + '</p></div>' +
+    (n ? '<div class="hi"><p class="l">Nächste Rate ' + mF(n.m) + '</p><p class="s">' + eur(n.I) + ' Zinsen + ' + eur(n.pr) + ' Tilgung</p></div>' : '') +
+    '</div>' + yearTable(c);
+}
+
+let raf = 0;
+function update(){
+  let c = S.loans.map(L => calc(L));
+  const base = c.slice();
+  let chainTxt = '';
+  if (!c[0].err && !c[1].err && !c[0].never && !c[1].never) {
+    const first = c[0].end <= c[1].end ? 0 : 1, other = 1 - first;
+    const nm = j => esc(S.loans[j].name || ('Kredit ' + (j+1)));
+    if (S.chain) {
+      c[other] = calc(S.loans[other], { from: c[first].end + 1, amt: c[first].p });
+      chainTxt = 'Ab ' + mF(c[first].end + 1) + ' fließen ' + eur(c[first].p) + ' pro Monat zusätzlich in ' + nm(other) + '. Ersparte Zinsen: ' + eur(r2(base[other].totI - c[other].totI)) + '.';
+    } else chainTxt = nm(first) + ' ist zuerst abbezahlt (' + mF(c[first].end) + '). Danach würden ' + eur(c[first].p) + ' pro Monat frei.';
+  }
+  $('#chain-info').innerHTML = chainTxt;
+  c.forEach((x, i) => renderResult(i, x, S.chain ? base[i] : null));
+  const ok = c.every(x => !x.err);
+  const h = $('#hero');
+  if (!ok) { h.innerHTML = '<p class="eyebrow">Komplett schuldenfrei am</p><p class="big">–</p><p class="sub" style="color:var(--hero-muted)">Bitte die Eingaben vervollständigen.</p>'; }
+  else {
+    const never = c.some(x => x.never), end = Math.max(c[0].end, c[1].end);
+    const rateNow = c.reduce((s, x) => s + (x.next ? x.p : 0), 0);
+    h.innerHTML = '<div><p class="eyebrow">Komplett schuldenfrei am</p><p class="big">' + (never ? 'nie' : mF(end)) + '</p></div>' +
+      '<div class="hstats">' +
+      '<div><p class="eyebrow">Restschuld heute</p><p class="v">' + eur0(c[0].balNow + c[1].balNow) + '</p><p class="s">von ' + eur0(c[0].A + c[1].A) + '</p></div>' +
+      '<div><p class="eyebrow">Rate pro Monat</p><p class="v">' + eur(rateNow) + '</p><p class="s">beide zusammen</p></div>' +
+      '<div><p class="eyebrow">Zinsen bisher</p><p class="v">' + eur0(c[0].paidI + c[1].paidI) + '</p></div>' +
+      '<div><p class="eyebrow">Zinsen noch</p><p class="v">' + eur0(c[0].futI + c[1].futI) + '</p><p class="s">' + (never ? '' : 'noch ' + dur(end - NOW)) + '</p></div>' +
+      '</div>';
+  }
+  save();
+}
+const recalc = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
+
+document.addEventListener('input', e => {
+  const el = e.target; if (el.dataset.i == null) return;
+  const L = S.loans[+el.dataset.i];
+  if (el.dataset.st != null) {
+    const s = L.st[+el.dataset.st]; if (!s) return;
+    s[el.dataset.f] = el.dataset.num ? pn(el.value) : el.value;
+  } else if (el.dataset.k) {
+    const k = el.dataset.k;
+    L[k] = el.dataset.num ? pn(el.value) : el.value;
+    if (k === 'name') $('#n' + el.dataset.i).textContent = el.value || ('Kredit ' + (+el.dataset.i + 1));
+  }
+  const f = el.closest('.field');
+  if (f) f.classList.toggle('invalid', !!el.value.trim() && (el.dataset.num ? !isFinite(pn(el.value)) : el.type === 'month' ? !isFinite(pm(el.value)) : false));
+  recalc();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'chain') { S.chain = el.checked; recalc(); return; }
+  if (el.dataset && el.dataset.num) { const v = pn(el.value); if (isFinite(v)) el.value = fmtIn(v, el.dataset.num === 'money'); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const i = +b.dataset.i;
+  if (b.dataset.act === 'addSt') { S.loans[i].st.push({ date: mS(NOW), amount: 5000 }); renderSt(i); recalc(); }
+  if (b.dataset.act === 'delSt') { S.loans[i].st.splice(+b.dataset.j, 1); renderSt(i); recalc(); }
+});
+renderInputs();
+update();
+})();
+</script>
