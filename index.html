@@ -225,10 +225,28 @@ input[type="range"]:focus-visible{outline:2px solid var(--red);outline-offset:3p
 .bankrow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .note{font-size:.8rem;color:var(--muted)}
 .note a{color:#fff;font-weight:700}
+/* Startbildschirm */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:pointer;
+  background:radial-gradient(120% 70% at 50% 110%,#3A3F4B 0%,transparent 60%),#20232A;animation:spOut .45s ease-in 2.1s forwards}
+#splash.go{animation:spOut .3s ease-in forwards}
+#splash svg{width:min(42vw,180px);height:auto}
+#splash .roof,#splash .walls{stroke-dasharray:120;stroke-dashoffset:120;animation:spDraw .7s ease-out forwards}
+#splash .walls{animation-delay:.25s}
+#splash .fill{transform:scaleY(0);transform-origin:50% 100%;transform-box:fill-box;animation:spFill .8s cubic-bezier(.3,.7,.3,1) .8s forwards}
+#splash .sw{font:900 clamp(3.4rem,19vw,6rem)/.86 var(--font-d);letter-spacing:-.065em;text-transform:uppercase;text-align:center;
+  background:linear-gradient(180deg,#fff 35%,#9DA3AE);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:spUp .5s ease-out 1.3s forwards}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spFill{to{transform:scaleY(1)}}
+@keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;transform:scale(1.04);visibility:hidden}}
+@media (prefers-reduced-motion: reduce){#splash,#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash{animation:spOut .2s ease-in .6s forwards!important}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><rect class="fill" x="30" y="58" width="40" height="20" fill="#E8112F"/><path class="roof" d="M22 52L50 27L78 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path class="walls" d="M30 50V78H70V50" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg><div class="sw">The<br>Tilger</div></div>
+<script>{const sp=document.getElementById('splash');const done=()=>{if(sp.isConnected)sp.remove();};sp.addEventListener('click',()=>{sp.classList.add('go');setTimeout(done,320);});sp.addEventListener('animationend',e=>{if(e.target===sp&&e.animationName==='spOut')done();});setTimeout(done,3200);}</script>
+
 <div class="app">
   <header class="mast">
     <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNDNDE0QyIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMyMjI1MkMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNjE4MUQiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRjM1NTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNDNDBEMjYiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjIiIGZpbGw9InVybCgjZCkiLz4KPHJlY3QgeD0iMzAiIHk9IjU4IiB3aWR0aD0iNDAiIGhlaWdodD0iMjAiIGZpbGw9InVybCgjcikiLz4KPHBhdGggZD0iTTIyIDUyTDUwIDI3TDc4IDUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0zMCA1MFY3OEg3MFY1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" alt="" width="52" height="52">
