@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tilgung kompakt</title>
+<title>The Tilger</title>
 <meta name="claude:search" content="Tilgungsrechner für mehrere Hauskredite: Restschuld heute, Rate, Zins, Vertragsende und Sondertilgung je Jahr eingeben und sehen, was zum Vertragsende offen bleibt und wann alles abbezahlt ist. Mit Was-wäre-wenn-Reglern, einem God Mode für einen fiktiven neuen Kredit, Empfehlungen und Tilgungsplan. Dunkles Design in Grau, Weiß und Rot, wie eine Banking-App.">
 <meta name="theme-color" content="#20232A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tilgung">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320232A'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23E8112F' font-family='Arial' font-weight='bold'%3E€%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="The Tilger">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNDNDE0QyIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMyMjI1MkMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNjE4MUQiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRjM1NTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNDNDBEMjYiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjIiIGZpbGw9InVybCgjZCkiLz4KPHJlY3QgeD0iMzAiIHk9IjU4IiB3aWR0aD0iNDAiIGhlaWdodD0iMjAiIGZpbGw9InVybCgjcikiLz4KPHBhdGggZD0iTTIyIDUyTDUwIDI3TDc4IDUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0zMCA1MFY3OEg3MFY1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -40,6 +42,7 @@ button{font:inherit}
 
 /* Kopf */
 .mast{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.logo{width:52px;height:52px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.35);margin-bottom:6px}
 .word{font:900 clamp(3.4rem,19vw,7.2rem)/.86 var(--font-d);letter-spacing:-.065em;text-transform:uppercase;margin-left:-.04em;
   background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 38%,#9DA3AE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{font:700 1.1rem/1.25 var(--font-d);letter-spacing:-.01em}
@@ -228,7 +231,8 @@ input[type="range"]:focus-visible{outline:2px solid var(--red);outline-offset:3p
 <body>
 <div class="app">
   <header class="mast">
-    <h1 class="word" aria-label="Tilgung">Tilgung</h1>
+    <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNDNDE0QyIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMyMjI1MkMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNjE4MUQiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRjM1NTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNDNDBEMjYiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjIiIGZpbGw9InVybCgjZCkiLz4KPHJlY3QgeD0iMzAiIHk9IjU4IiB3aWR0aD0iNDAiIGhlaWdodD0iMjAiIGZpbGw9InVybCgjcikiLz4KPHBhdGggZD0iTTIyIDUyTDUwIDI3TDc4IDUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0zMCA1MFY3OEg3MFY1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" alt="" width="52" height="52">
+    <h1 class="word">The<br>Tilger</h1>
     <p class="tag">Restschuld, Rate, Zinsen.<br>Auf einen Blick.</p>
   </header>
 

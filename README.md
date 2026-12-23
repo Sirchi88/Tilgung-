@@ -1,8 +1,8 @@
-# Tilgungsrechner
+# The Tilger
 
 Rechner für zwei Hauskredite (Schwäbisch Hall und Genobank) als einfache Web-App.
 
-- `index.html` – Tilgung kompakt: Restschuld heute, Sondertilgung je Jahr, „Was wäre wenn“ und Empfehlung
+- `index.html` – The Tilger: Restschuld heute, Sondertilgung je Jahr, „Was wäre wenn“ und Empfehlung
 - `tilgungsrechner.html` – ausführlicher Rechner mit Szenario-Vergleich, Diagramm und Tilgungsplan
 
 Beide Seiten laufen komplett im Browser, ohne Server. Eingaben werden nur im Browser des jeweiligen Geräts gespeichert (localStorage), nicht im Repository.
