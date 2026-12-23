@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tilger – Icon-Vorschläge</title>
+<meta name="claude:search" content="Sechs App-Icon-Entwürfe für die Tilgungs-App „The Tilger“ in Dunkelgrau, Weiß und Rot: T-Monogramm, fallende Balken, Restschuld-Kurve, Haus, durchgestrichenes Euro-Zeichen und Chrom-T. Mit Vorschau auf dem Home-Bildschirm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Inter:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#20232A;--surface:#292D35;--line:#3D434F;--muted:#A5ABB7;--red:#E8112F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 Inter,system-ui,sans-serif}
+.app{max-width:760px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font:900 clamp(2.8rem,14vw,5.6rem)/.88 "Inter Tight",Arial,sans-serif;letter-spacing:-.06em;text-transform:uppercase;background:linear-gradient(180deg,#fff 35%,#9DA3AE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin:6px 0 0;font:700 1.1rem "Inter Tight",sans-serif}
+.sub{color:var(--muted);margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.card svg{width:min(132px,100%);height:auto;display:block}
+.nr{width:30px;height:30px;border-radius:50%;background:var(--red);font:900 .95rem "Inter Tight",sans-serif;display:grid;place-items:center}
+.card b{font:800 1.05rem "Inter Tight",sans-serif;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.35}
+h2{margin:0;font:800 1.4rem "Inter Tight",sans-serif;letter-spacing:-.02em}
+.phone{border-radius:30px;padding:26px 18px;background:radial-gradient(120% 90% at 20% 0%,#4B5160,#1A1C22 70%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;border:1px solid var(--line)}
+.phone div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.72rem;font-weight:600}
+.phone svg{width:64px;height:64px}
+.phone span{color:#fff;opacity:.9}
+.small{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>The<br>Tilger</h1>
+    <p class="tag">Sechs Icons. Such dir eins aus.</p>
+    <p class="sub">Im Stil von Toki: eine kräftige Kachel, eine klare Form, leichte Tiefe. Farben aus der App: Dunkelgrau, Weiß, Rot.</p>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF3550"/><stop offset=".55" stop-color="#E8112F"/><stop offset="1" stop-color="#A90A21"/></linearGradient>
+      <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C414C"/><stop offset=".6" stop-color="#22252C"/><stop offset="1" stop-color="#16181D"/></linearGradient>
+      <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCDFE4"/></linearGradient>
+      <linearGradient id="gChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E9EBEF"/><stop offset=".55" stop-color="#9DA3AE"/><stop offset="1" stop-color="#D5D8DE"/></linearGradient>
+      <linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9BEC7"/></linearGradient>
+      <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF3550"/><stop offset="1" stop-color="#C40D26"/></linearGradient>
+      <filter id="drop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.7" flood-color="#000" flood-opacity=".4"/></filter>
+      <filter id="inset"><feOffset dy="1.4"/><feGaussianBlur stdDeviation="1.1"/><feComposite operator="out" in="SourceGraphic"/><feComponentTransfer><feFuncA type="linear" slope=".75"/></feComponentTransfer><feBlend in2="SourceGraphic" mode="normal"/></filter>
+      <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="house"><path d="M30 52H70V78H30Z"/></clipPath>
+    </defs>
+  </svg>
+
+  <div class="grid" id="grid"></div>
+
+  <h2>So sähe es auf dem Handy aus</h2>
+  <div class="phone" id="phone"></div>
+  <p class="small">Sag einfach die Nummer. Danach baue ich das Icon als App-Symbol und Favicon ein und benenne die App in „The Tilger“ um.</p>
+</div>
+
+<script>
+const tile = (fill, hl) => '<g filter="url(#drop)"><rect x="6" y="6" width="88" height="88" rx="21" fill="url(#' + fill + ')"/>' +
+  '<rect x="6.6" y="6.6" width="86.8" height="86.8" rx="20.4" fill="none" stroke="' + hl + '" stroke-opacity=".25" stroke-width="1.2"/></g>';
+const T = 'M27 24H73V39H57.5V77H42.5V39H27Z';
+const ICONS = [
+  { name:'Der Klassiker', text:'Wie Toki: rote Kachel, dunkles T mit eingeprägter Tiefe.',
+    svg: tile('gRed','#FFB3BE') + '<path d="' + T + '" fill="#20232A" filter="url(#inset)"/>' },
+  { name:'Treppe abwärts', text:'Die Schuld wird jedes Jahr kleiner, am Ende steht der rote Punkt: 0 €.',
+    svg: tile('gDark','#8C94A3') +
+      [[20,24],[33,35],[46,46],[59,57]].map(([x,y]) => '<rect x="' + x + '" y="' + y + '" width="10" height="' + (76 - y) + '" rx="2.5" fill="url(#gBar)" filter="url(#inset)"/>').join('') +
+      '<circle cx="77" cy="72" r="5.5" fill="#E8112F" filter="url(#glow)"/><rect x="18" y="77.5" width="66" height="2" rx="1" fill="#5C6270"/>' },
+  { name:'Restschuld-Kurve', text:'Die Tilgungskurve fällt immer schneller und landet rot bei null.',
+    svg: tile('gDark','#8C94A3') + '<path d="M22 79H80" stroke="#4A505C" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M22 25C42 26 62 38 77 74" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="77" cy="74" r="6.5" fill="#E8112F" filter="url(#glow)"/>' },
+  { name:'Haus wird frei', text:'Ein Haus, das sich von unten rot füllt – so viel ist schon getilgt.',
+    svg: tile('gDark','#8C94A3') +
+      '<g clip-path="url(#house)"><rect x="30" y="58" width="40" height="22" fill="url(#gFill)"/></g>' +
+      '<path d="M22 52L50 27L78 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M30 50V78H70V50" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>' },
+  { name:'€ getilgt', text:'Das Euro-Zeichen wird durchgestrichen – weg damit.',
+    svg: tile('gRed','#FFB3BE') +
+      '<text x="50" y="72" text-anchor="middle" font-family="Inter Tight,Arial,sans-serif" font-weight="900" font-size="62" fill="#fff">€</text>' +
+      '<path d="M25 75L75 25" stroke="#E8112F" stroke-width="9" stroke-linecap="round"/><path d="M25 75L75 25" stroke="#20232A" stroke-width="4.5" stroke-linecap="round"/>' },
+  { name:'Chrom-T', text:'Der harte Typ: Chrom-T auf Dunkel, mit glühendem roten Schlitz.',
+    svg: tile('gDark','#8C94A3') + '<path d="' + T + '" fill="url(#gChrome)" filter="url(#inset)"/>' +
+      '<rect x="31" y="30" width="38" height="3.6" rx="1.8" fill="#FF2440" filter="url(#glow)"/>' },
+];
+const svg = s => '<svg viewBox="0 0 100 100" role="img">' + s + '</svg>';
+document.getElementById('grid').innerHTML = ICONS.map((ic, i) =>
+  '<div class="card"><span class="nr">' + (i + 1) + '</span>' + svg(ic.svg).replace('role="img"', 'role="img" aria-label="Icon ' + (i + 1) + ': ' + ic.name + '"') + '<b>' + ic.name + '</b><p>' + ic.text + '</p></div>').join('');
+document.getElementById('phone').innerHTML = ICONS.map((ic, i) =>
+  '<div>' + svg(ic.svg).replace('role="img"', 'aria-hidden="true"') + '<span>' + (i + 1) + ' · The Tilger</span></div>').join('');
+</script>
+</body>
+</html>
