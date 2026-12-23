@@ -3,263 +3,332 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0F3B3C">
+<title>Tilgung kompakt</title>
+<meta name="claude:search" content="Tilgungsrechner für mehrere Hauskredite: Restschuld heute, Rate, Zins, Vertragsende und Sondertilgung je Jahr eingeben und sehen, was zum Vertragsende offen bleibt und wann alles abbezahlt ist. Mit Was-wäre-wenn-Reglern, einem God Mode für einen fiktiven neuen Kredit, Empfehlungen und Tilgungsplan. Dunkles Design in Grau, Weiß und Rot, wie eine Banking-App.">
+<meta name="theme-color" content="#20232A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tilgung">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E7C74'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E€%3C/text%3E%3C/svg%3E">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Tilgung kompakt</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320232A'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23E8112F' font-family='Arial' font-weight='bold'%3E€%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: eine Spalte. Oben ein farbiges Ergebnis-Panel mit Fortschritt, darunter je Kredit eine Karte mit farbigem Kopf. */
+/* Ein Look: Dunkelgrau #20232A, Weiß, Rot #E8112F. Riesiger Verlaufs-Schriftzug oben, rote Pillen-Knöpfe, weiße Karten für die wichtigste Zahl. */
 :root{
-  --bg:#EDF2F6; --surface:#FFFFFF; --surface-2:#F2F6F9; --fg:#0E1E2B; --muted:#596B78; --line:#DAE3EA;
-  --accent:#00A383; --accent-fg:#FFFFFF; --pop:#FFD23F;
-  --hero:#0B2433; --hero-2:#0E4F5A; --hero-fg:#F4FAFB; --hero-muted:#A9C7CF; --hero-line:rgba(255,255,255,.14);
-  --c1:#2563EB; --c2:#E06A0C; --band1:#2259D6; --band2:#C9590A; --soft1:#E5EDFF; --soft2:#FFEEDC;
-  --err-bg:#FCE6E6; --err-fg:#931B1B; --info-bg:#E3F1F6; --info-fg:#1D4F63; --good:#078A60;
-  --font-d:"Manrope","Segoe UI",system-ui,sans-serif; --font-b:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+  --bg:#20232A; --bg-2:#2B2F38; --surface:#292D35; --surface-2:#333843; --line:#3D434F;
+  --fg:#FFFFFF; --muted:#A5ABB7; --red:#E8112F; --red-d:#C40D26; --red-soft:rgba(232,17,47,.16);
+  --paper:#FFFFFF; --ink:#20232A; --ink-2:#5C6270; --good:#46D99A; --warn:#FFB547;
+  --font-d:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --font-b:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#09131A; --surface:#111E27; --surface-2:#172631; --fg:#E6F0F3; --muted:#94A9B3; --line:#223541;
-  --accent:#2ED3AE; --accent-fg:#04231C; --pop:#FFD23F;
-  --hero:#0C2836; --hero-2:#0F5560; --hero-fg:#F0F8FA; --hero-muted:#9EC3CB; --hero-line:rgba(255,255,255,.14);
-  --c1:#76A0FF; --c2:#FFA24D; --band1:#2554C7; --band2:#B5520B; --soft1:#16264A; --soft2:#36230F;
-  --err-bg:#3D1B1B; --err-fg:#F6B5B5; --info-bg:#14303A; --info-fg:#A9D5E6; --good:#4BE0A6; color-scheme:dark; } }
-:root[data-theme="dark"]{
-  --bg:#09131A; --surface:#111E27; --surface-2:#172631; --fg:#E6F0F3; --muted:#94A9B3; --line:#223541;
-  --accent:#2ED3AE; --accent-fg:#04231C; --pop:#FFD23F;
-  --hero:#0C2836; --hero-2:#0F5560; --hero-fg:#F0F8FA; --hero-muted:#9EC3CB; --hero-line:rgba(255,255,255,.14);
-  --c1:#76A0FF; --c2:#FFA24D; --band1:#2554C7; --band2:#B5520B; --soft1:#16264A; --soft2:#36230F;
-  --err-bg:#3D1B1B; --err-fg:#F6B5B5; --info-bg:#14303A; --info-fg:#A9D5E6; --good:#4BE0A6; color-scheme:dark; }
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--font-b);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
-.app{max-width:640px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:18px}
-h1,h2,h3{font-family:var(--font-d);margin:0;letter-spacing:-.015em;text-wrap:balance}
-h1{font-size:1.6rem;font-weight:800} h2{font-size:1.2rem;font-weight:800} h3{font-size:.98rem;font-weight:700}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 70%,var(--bg-2) 100%);background-color:var(--bg);color:var(--fg);font:15px/1.5 var(--font-b);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:clip;min-height:100vh}
+img{max-width:100%}
+[hidden]{display:none!important}
+.app{max-width:680px;margin:0 auto;padding-block:10px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--font-d);margin:0;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+h2{font-size:1.5rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:700}
 p{margin:0}
-.eyebrow{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--muted)}
-.sub{color:var(--muted);font-size:.86rem;margin-top:2px}
-.logo{display:inline-flex;align-items:center;gap:8px}
-.logo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--c1),var(--accent));color:#fff;font:800 .95rem var(--font-d)}
-.hero{position:relative;overflow:hidden;color:var(--hero-fg);border-radius:24px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:16px;
-  background:radial-gradient(120% 90% at 105% -10%, color-mix(in srgb, var(--accent) 55%, transparent) 0%, transparent 55%),
-             radial-gradient(80% 70% at -10% 110%, color-mix(in srgb, var(--c1) 45%, transparent) 0%, transparent 60%),
-             linear-gradient(150deg, var(--hero), var(--hero-2));
-  box-shadow:0 14px 34px -18px rgba(8,40,52,.7)}
-.hero .eyebrow{color:var(--hero-muted)}
-.big{font-family:var(--font-d);font-weight:800;font-size:3rem;line-height:1;color:var(--pop);letter-spacing:-.03em;margin-top:4px}
-.hsub{color:var(--hero-muted);font-size:.86rem;margin-top:6px}
-.hprog{display:flex;flex-direction:column;gap:6px}
-.hprog .bar{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;display:flex}
-.hprog .bar i{display:block;height:100%}
-.hprog .lbl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--hero-muted)}
-.hprog .lbl b{color:var(--hero-fg)}
-.hstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hstats div{background:rgba(255,255,255,.07);border:1px solid var(--hero-line);border-radius:14px;padding:10px 12px;min-width:0}
-.hstats .v{font-family:var(--font-d);font-weight:800;font-size:1.25rem}
-.hstats .s{color:var(--hero-muted);font-size:.76rem}
-.ends{display:flex;flex-direction:column;gap:8px}
-.endrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:.9rem;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px}
-.endrow .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.endrow .amt{font-family:var(--font-d);font-weight:800}
-.endrow span:nth-child(2){color:var(--hero-muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:0 14px 14px;display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden;box-shadow:0 8px 24px -18px rgba(10,30,45,.45)}
-.band{margin:0 -14px;padding:14px 16px 14px;background:linear-gradient(135deg,var(--band),color-mix(in srgb, var(--band) 70%, #000));color:#fff;display:flex;flex-direction:column;gap:8px}
-.band .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.band .pt{font-size:.8rem;opacity:.9;white-space:nowrap}
-.band .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
-.band .bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .4s ease}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid2>*{min-width:0}
-.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+button{font:inherit}
+.sub{color:var(--muted);font-size:.9rem}
+.small{font-size:.8rem;color:var(--muted)}
+
+/* Kopf */
+.mast{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.word{font:900 clamp(3.4rem,19vw,7.2rem)/.86 var(--font-d);letter-spacing:-.065em;text-transform:uppercase;margin-left:-.04em;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 38%,#9DA3AE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font:700 1.1rem/1.25 var(--font-d);letter-spacing:-.01em}
+
+/* Navigation */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-block:8px;margin-block:-8px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.navrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 46px;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px}
+.navrow button{appearance:none;border:0;background:transparent;color:var(--muted);font:700 .84rem var(--font-b);min-height:42px;border-radius:99px;padding:4px 6px;cursor:pointer;line-height:1.1}
+.navrow button[aria-pressed="true"]{background:var(--red);color:#fff}
+.navrow .gear svg{width:20px;height:20px;display:block;margin:auto}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* Ergebnis-Panel */
+.hero{background:radial-gradient(120% 80% at 50% 120%,#4A505C 0%,transparent 60%),var(--surface);border:1px solid var(--line);border-radius:26px;padding:20px 18px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.label{font-size:.8rem;color:var(--muted);font-weight:600}
+.big{font:900 clamp(3.2rem,16vw,5rem)/.9 var(--font-d);letter-spacing:-.05em;background:linear-gradient(180deg,#fff 30%,#A9AFBA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:6px}
+.hsub{color:var(--muted);font-size:.9rem;margin-top:6px}
+.prog{display:flex;flex-direction:column;gap:6px}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.prog .lbl{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;color:var(--muted)}
+.prog .lbl b{color:var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:11px 12px}
+.stats .v{font:800 1.3rem/1.15 var(--font-d);letter-spacing:-.02em;margin-top:2px}
+.stats .s{color:var(--muted);font-size:.76rem}
+.ends{display:flex;flex-direction:column;gap:6px}
+.end{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);color:var(--ink);border-radius:14px;padding:10px 13px;font-size:.9rem}
+.end .dot{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px rgba(0,0,0,.15)}
+.end .n{color:var(--ink-2);overflow-wrap:anywhere;line-height:1.25}
+.end b{font:800 1rem var(--font-d)}
+
+/* Karten, Felder */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:.8rem;font-weight:600;color:var(--muted)}
-.inwrap{position:relative;display:flex;align-items:center}
-.inwrap input,.field select{width:100%;min-height:52px;font:600 16px var(--font-b);color:var(--fg);background:var(--surface-2);border:2px solid transparent;border-radius:14px;padding:10px 34px 10px 13px;font-variant-numeric:tabular-nums;transition:border-color .15s, background .15s}
+.inw{position:relative;display:flex;align-items:center}
+.inw input,.field select{width:100%;min-height:52px;font:600 16px var(--font-b);color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 34px 10px 13px;font-variant-numeric:tabular-nums;transition:border-color .15s}
 .field select{padding-right:10px}
-.inwrap input[type="month"],.inwrap input.plain{padding-right:10px}
-.inwrap input[type="month"]{padding-left:10px;padding-right:6px;font-size:15px;letter-spacing:-.01em;min-width:0}
-.inwrap input::placeholder{color:var(--muted);font-weight:500;opacity:.8}
-.inwrap input:focus,.field select:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent)}
-.inwrap .unit{position:absolute;right:13px;color:var(--muted);pointer-events:none;font-weight:600}
-.field.invalid input{border-color:var(--err-fg)}
-.field.custom input{border-color:color-mix(in srgb, var(--accent) 60%, transparent);background:var(--surface)}
-.hint{font-size:.76rem;color:var(--muted)}
-.years{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.years .field label{font-weight:600;font-size:.76rem}
-.box{background:var(--soft);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:12px}
-.box .inwrap input,.box select{background:var(--surface)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-.btn{appearance:none;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:700 .88rem var(--font-b);min-height:42px;padding:6px 16px;border-radius:99px;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.inw input[type="month"]{padding:10px 6px 10px 10px;font-size:15px}
+.inw input.plain{padding-right:12px}
+.inw input::placeholder{color:#6F7682;font-weight:500}
+.inw input:focus,.field select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px var(--red-soft)}
+.inw .u{position:absolute;right:13px;color:var(--muted);pointer-events:none;font-weight:600}
+.field.bad input{border-color:var(--warn)}
+.field.own input{border-color:#7B8291;background:var(--surface-2)}
+.hint{font-size:.78rem;color:var(--muted)}
+.btn{appearance:none;border:2px solid var(--line);background:transparent;color:var(--fg);font:700 .9rem var(--font-b);min-height:44px;padding:8px 18px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:var(--red-d);border-color:var(--red-d)}
+.btn.white{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 .btn:active{transform:scale(.98)}
-.btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.res div{background:var(--surface-2);border-radius:14px;padding:11px 12px;min-width:0}
-.res .l{font-size:.74rem;color:var(--muted);font-weight:600}
-.res .v{font-family:var(--font-d);font-weight:800;font-size:1.12rem;overflow-wrap:anywhere}
-.res .s{font-size:.74rem;color:var(--muted)}
-.res .hi{grid-column:1 / -1}
-.res .hi .v{font-size:1.7rem}
-.res .key{background:var(--soft)}
-.res .key .v{color:var(--c)}
-.res .good{color:var(--good)!important}
-.msg{border-radius:12px;padding:9px 12px;font-size:.85rem;background:var(--err-bg);color:var(--err-fg)}
-.msg.info{background:var(--info-bg);color:var(--info-fg)}
-details{border-top:1px solid var(--line);padding-top:10px}
-summary{cursor:pointer;font-weight:700;font-size:.9rem;min-height:38px;display:flex;align-items:center}
-.tablewrap{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Bank-Reiter */
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.tabs button{flex:none;appearance:none;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:700 .95rem var(--font-b);min-height:46px;padding:6px 18px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tabs button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tabs button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--cf)}
+.tabs button[aria-pressed="true"] i{background:var(--cf)}
+.bankhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.bankhead h2{font-size:1.9rem;font-weight:900;letter-spacing:-.04em}
+.bankhead .pc{font:800 1.1rem var(--font-d);white-space:nowrap}
+.bankbar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bankbar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .4s}
+
+/* Aufklapper */
+details.fold{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+details.fold > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px;font:700 1rem var(--font-d)}
+details.fold > summary::-webkit-details-marker{display:none}
+details.fold > summary .sum{font:600 .8rem var(--font-b);color:var(--muted);margin-left:auto;text-align:right}
+details.fold > summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--fg);border-bottom:2.5px solid var(--fg);transform:rotate(45deg) translateY(-3px);flex:none;transition:transform .2s}
+details.fold[open] > summary::after{transform:rotate(-135deg) translateY(-2px)}
+.foldbody{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.years{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ask{background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:.9rem}
+.ask .btn:not(.red){color:var(--ink);border-color:#D5D8DE}
+
+/* Ergebnisse */
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.res > div{background:var(--surface-2);border-radius:16px;padding:12px}
+.res .l{font-size:.76rem;color:var(--muted);font-weight:600}
+.res .v{font:800 1.18rem/1.2 var(--font-d);letter-spacing:-.02em;overflow-wrap:anywhere;margin-top:2px}
+.res .s{font-size:.76rem;color:var(--muted)}
+.res .w{grid-column:1/-1}
+.res .key{background:var(--paper);color:var(--ink)}
+.res .key .l,.res .key .s{color:var(--ink-2)}
+.res .key .v{font-size:2rem;font-weight:900;letter-spacing:-.04em}
+.res .good{color:var(--good)}
+.res .key .good{color:#0C8A55}
+.msg{border-radius:14px;padding:10px 13px;font-size:.88rem;background:rgba(255,181,71,.13);color:#FFD28A}
+.msg.err{background:var(--red-soft);color:#FF8C9C}
+
+/* Tilgungsplan */
+.planbtn{appearance:none;width:100%;text-align:left;cursor:pointer;background:var(--paper);color:var(--ink);border:0;border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.planbtn b{font:900 1.35rem/1.1 var(--font-d);letter-spacing:-.03em}
+.planbtn span{color:var(--ink-2);font-size:.85rem;grid-column:1}
+.planbtn .arr{grid-row:1/3;grid-column:2;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:1.3rem;transition:transform .2s}
+.planbtn[aria-expanded="true"] .arr{transform:rotate(90deg)}
+.plan{display:flex;flex-direction:column;gap:10px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:.8rem}
-th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
-th{background:var(--surface-2);color:var(--muted);font-size:.72rem;font-weight:700}
-th:first-child,td:first-child{text-align:left}
-tr.mark td{background:var(--info-bg);color:var(--info-fg);font-weight:700}
-.chaincard{padding:14px}
+th,td{padding:9px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:var(--muted);font-size:.72rem;font-weight:700;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;font-weight:700}
+td.rb{min-width:92px}
+td.rb .t{display:block;font-weight:700}
+td.rb .m{display:flex;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}
+td.rb .m i{display:block;height:100%}
+tr.mk td{background:var(--red-soft)}
+tr.sum td{font-weight:800;background:var(--surface-2);border-bottom:0}
+.planlegend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.planlegend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+
+/* Schalter */
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;cursor:pointer;min-height:44px}
-.switch input{appearance:none;-webkit-appearance:none;width:56px;height:32px;border-radius:16px;background:var(--surface-2);border:2px solid var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
-.switch input::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
-.switch input:checked{background:var(--accent);border-color:var(--accent)}
+.switch input{appearance:none;-webkit-appearance:none;width:58px;height:34px;border-radius:17px;background:var(--bg);border:2px solid var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:var(--red);border-color:var(--red)}
 .switch input:checked::after{transform:translateX(24px)}
-.switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.note{font-size:.8rem;color:var(--muted)}
-.nav{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);padding-block:6px;margin-block:-6px}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px;box-shadow:0 6px 18px -14px rgba(10,30,45,.5)}
-.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:700 .86rem var(--font-b);min-height:42px;border-radius:99px;padding:6px 8px;cursor:pointer;line-height:1.15}
-.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-.seg.loansel button[aria-pressed="true"]{background:var(--c);color:#fff}
-.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-details.box{border-top:0;padding-top:13px}
-.stbox > summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:30px}
-.stbox > summary::-webkit-details-marker{display:none}
-.stbox > summary .sum{font-size:.8rem;color:var(--muted);font-weight:600;text-align:right}
-.stbox > summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--fg);border-bottom:2.5px solid var(--fg);transform:rotate(45deg) translateY(-3px);flex:none;transition:transform .2s}
-.stbox[open] > summary::after{transform:rotate(-135deg) translateY(-2px)}
-.stbody{display:flex;flex-direction:column;gap:12px;margin-top:12px}
-.ask{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:9px;font-size:.88rem}
-.ask .row{justify-content:flex-start}
-.page-head{display:flex;flex-direction:column;gap:4px}
-.ctrl{display:flex;flex-direction:column;gap:4px}
+.switch input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* Was wäre wenn / God Mode */
+.god{background:linear-gradient(135deg,#2E333D,#20232A);border:2px solid var(--red);border-radius:22px;padding:14px 16px}
+.god .switch span b{font:900 1.35rem var(--font-d);letter-spacing:-.03em;display:block}
+.god .switch span small{color:var(--muted);font-weight:500;font-size:.82rem}
+.ctrl{display:flex;flex-direction:column;gap:2px}
 .ctrl .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.ctrl .top label{font-weight:700;font-size:.88rem}
-.ctrl .top output{font-family:var(--font-d);font-weight:800;font-size:1.05rem;color:var(--c, var(--accent))}
-input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0}
-input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--surface-2)}
-input[type="range"]::-moz-range-track{height:8px;border-radius:4px;background:var(--surface-2)}
-input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--c, var(--accent));border:4px solid var(--surface);box-shadow:0 2px 6px rgba(0,0,0,.3);margin-top:-11px}
-input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--c, var(--accent));border:4px solid var(--surface);box-shadow:0 2px 6px rgba(0,0,0,.3)}
-input[type="range"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.chips .btn{white-space:nowrap;min-height:38px;font-size:.82rem;flex:none}
-.verdict{border-radius:18px;padding:16px;color:var(--hero-fg);background:linear-gradient(150deg,var(--hero),var(--hero-2));display:flex;flex-direction:column;gap:8px}
-.verdict .vbig{font-family:var(--font-d);font-weight:800;font-size:1.6rem;line-height:1.15;color:var(--pop)}
-.verdict p{color:var(--hero-muted);font-size:.88rem}
-.verdict b{color:var(--hero-fg)}
-.cmp table{font-size:.76rem}
-.cmp th,.cmp td{padding:7px 5px;white-space:normal}
+.ctrl .top label{font-weight:700;font-size:.9rem}
+.ctrl .top output{font:800 1.08rem var(--font-d);color:var(--fg)}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0}
+input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
+input[type="range"]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--red);border:4px solid #fff;margin-top:-11px}
+input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--red);border:4px solid #fff}
+input[type="range"]:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips .btn{flex:none;min-height:40px;font-size:.84rem;padding:6px 14px}
+.verdict{background:var(--paper);color:var(--ink);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.verdict .vb{font:900 1.75rem/1.08 var(--font-d);letter-spacing:-.035em}
+.verdict p{color:var(--ink-2);font-size:.9rem}
+.verdict b{color:var(--ink)}
+.verdict .red-t{color:var(--red)}
+.verdict ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;color:var(--ink-2);font-size:.9rem}
+.cmp th,.cmp td{white-space:normal;padding:8px 6px}
 .cmp td:not(:first-child),.cmp th:not(:first-child){white-space:nowrap}
-.cmp td:first-child{min-width:84px}
-.cmp td.better{color:var(--good);font-weight:700}
-.cmp td.worse{color:var(--err-fg);font-weight:700}
+.cmp td.better{color:var(--good);font-weight:800}
+.cmp td.worse{color:#FF8C9C;font-weight:800}
 .chart{width:100%;height:auto;display:block}
 .chart text{font:10px var(--font-b);fill:var(--muted)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
-.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px;background:var(--lc)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px;background:var(--lc)}
+.vars tbody tr{cursor:pointer}
+.vars tbody tr.on td{background:var(--red-soft);font-weight:800}
+
+/* Empfehlung */
 .opts{display:flex;flex-direction:column;gap:10px}
-.opt{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
-.opt.best{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 8%, var(--surface))}
-.opt.no{opacity:.6}
-.opt .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.opt .h b{font-family:var(--font-d);font-size:1rem}
-.opt .tag{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:3px 9px;background:var(--accent);color:var(--accent-fg);white-space:nowrap}
-.opt .tag.grey{background:var(--surface-2);color:var(--muted)}
-.opt .k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.opt .k div{min-width:0}
-.opt .k .l{font-size:.7rem;color:var(--muted);font-weight:600}
-.opt .k .v{font-family:var(--font-d);font-weight:800;font-size:.98rem}
-.opt p{font-size:.84rem;color:var(--muted)}
-.tips{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.86rem}
-.reasons{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:.88rem;color:var(--hero-muted)}
+.opt{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.opt.best{border-color:var(--red)}
+.opt.no{opacity:.55}
+.opt .h{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.opt .h b{font:800 1.05rem var(--font-d)}
+.pill{font-size:.72rem;font-weight:800;border-radius:99px;padding:4px 10px;background:var(--red);color:#fff;white-space:nowrap}
+.pill.g{background:var(--surface-2);color:var(--muted)}
+.opt .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt .k .l{font-size:.72rem;color:var(--muted);font-weight:600}
+.opt .k .v{font:800 1rem var(--font-d)}
+.opt p{font-size:.86rem;color:var(--muted)}
+.tips{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:.88rem;color:var(--muted)}
+.tips b{color:var(--fg)}
+
+/* Einstellungen */
+.bankrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.bankrow i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.bankrow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{font-size:.8rem;color:var(--muted)}
+.note a{color:#fff;font-weight:700}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-
-
 <div class="app">
-  <header>
-    <p class="eyebrow">Zwei Hauskredite</p>
-    <h1 class="logo"><b aria-hidden="true">€</b>Tilgung kompakt</h1>
-    <p class="sub">Ausgehend von der Restschuld heute: Was bleibt zum Vertragsende offen, und wann bist du schuldenfrei?</p>
+  <header class="mast">
+    <h1 class="word" aria-label="Tilgung">Tilgung</h1>
+    <p class="tag">Restschuld, Rate, Zinsen.<br>Auf einen Blick.</p>
   </header>
-  <nav class="nav" aria-label="Ansicht"><div class="seg" id="nav">
-    <button data-act="view" data-v="data">Meine Daten</button>
+
+  <nav class="nav" aria-label="Ansicht"><div class="navrow" id="nav">
+    <button data-act="view" data-v="data">Übersicht</button>
     <button data-act="view" data-v="play">Was wäre wenn</button>
     <button data-act="view" data-v="advice">Empfehlung</button>
+    <button data-act="view" data-v="settings" class="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div></nav>
+
+  <!-- Übersicht -->
   <div id="v-data" style="display:flex;flex-direction:column;gap:18px">
-  <section class="hero" id="hero" aria-live="polite"></section>
-  <div id="loans" style="display:flex;flex-direction:column;gap:18px"></div>
-  <div class="card chaincard">
-    <label class="switch" for="chain"><span>Rate des zuerst abbezahlten Kredits danach in den anderen stecken</span><input type="checkbox" id="chain"></label>
-    <p class="note" id="chain-info"></p>
-  </div>
-  </div>
-  <div id="v-play" hidden style="display:flex;flex-direction:column;gap:16px">
-    <div class="page-head"><h2>Was wäre wenn?</h2><p class="sub">Spiel mit deinen echten Daten. Deine Eingaben unter „Meine Daten“ bleiben unverändert, bis du etwas übernimmst.</p></div>
-    <div class="seg loansel" id="playsel"></div>
-    <div class="card" id="play-ctrl" style="padding-top:14px"></div>
-    <div id="play-res" style="display:flex;flex-direction:column;gap:14px"></div>
-  </div>
-  <div id="v-advice" hidden style="display:flex;flex-direction:column;gap:16px">
-    <div class="page-head"><h2>Empfehlung</h2><p class="sub">Was tun mit der Restschuld zum Vertragsende? Gerechnet mit deinen Daten und den Annahmen unten.</p></div>
-    <div class="card" style="padding-top:14px">
-      <h3>Deine Annahmen</h3>
-      <div class="grid2">
-        <div class="field"><label for="adv-budget">Mehr pro Monat möglich</label><div class="inwrap"><input type="text" inputmode="decimal" autocomplete="off" id="adv-budget" data-adv="budget" data-num="money" placeholder="z. B. 300"><span class="unit">€</span></div></div>
-        <div class="field"><label for="adv-save">Sparzins (Tagesgeld) p. a.</label><div class="inwrap"><input type="text" inputmode="decimal" autocomplete="off" id="adv-save" data-adv="saveRate" data-num="pct"><span class="unit">%</span></div></div>
-      </div>
-      <div class="field"><label for="adv-follow">Anschlusszins (Annahme) p. a.</label><div class="inwrap"><input type="text" inputmode="decimal" autocomplete="off" id="adv-follow" data-adv="follow" data-num="pct"><span class="unit">%</span></div></div>
-      <p class="hint">Der Anschlusszins gilt für Kredite, bei denen unter „Meine Daten“ keiner eingetragen ist. „Mehr pro Monat möglich“ leer lassen, wenn du alle Wege sehen willst.</p>
+    <section class="hero" id="hero" aria-live="polite"></section>
+    <div class="card">
+      <label class="switch" for="chain"><span>Frei werdende Raten in den Kredit stecken, der am längsten läuft</span><input type="checkbox" id="chain"></label>
+      <p class="note" id="chain-info"></p>
     </div>
-    <div id="adv-res" style="display:flex;flex-direction:column;gap:18px"></div>
-    <div class="card" style="padding-top:14px">
+    <div class="plan" id="plan-all"></div>
+    <div class="tabs" id="banktabs" role="tablist" aria-label="Banken"></div>
+    <section class="card" id="bank"></section>
+  </div>
+
+  <!-- Was wäre wenn -->
+  <div id="v-play" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="god">
+      <label class="switch" for="godon"><span><b>God Mode</b><small>Fiktiver neuer Kredit: Betrag und Zins frei wählen</small></span><input type="checkbox" id="godon"></label>
+    </div>
+    <div id="play-mine" style="display:flex;flex-direction:column;gap:16px">
+      <div><h2>Was wäre wenn?</h2><p class="sub">Spiel mit deinen echten Daten. Die Übersicht ändert sich erst, wenn du etwas übernimmst.</p></div>
+      <div class="tabs" id="playtabs"></div>
+      <div class="card" id="play-ctrl"></div>
+      <div id="play-res" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+    <div id="play-god" hidden style="display:flex;flex-direction:column;gap:16px">
+      <div><h2>Ich gehe heute zur Bank …</h2><p class="sub">Wie sähe ein neuer Kredit aus? Betrag, Zins und Tilgung frei wählen – erste Rate im nächsten Monat.</p></div>
+      <div class="card" id="god-ctrl"></div>
+      <div id="god-res" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+  </div>
+
+  <!-- Empfehlung -->
+  <div id="v-advice" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div><h2>Empfehlung</h2><p class="sub">Was tun mit der Restschuld zum Vertragsende? Gerechnet mit deinen Daten und diesen Annahmen.</p></div>
+    <div class="card">
+      <div class="grid2">
+        <div class="field"><label for="adv-budget">Mehr pro Monat möglich</label><div class="inw"><input type="text" inputmode="decimal" autocomplete="off" id="adv-budget" data-adv="budget" data-num="money" placeholder="z. B. 300"><span class="u">€</span></div></div>
+        <div class="field"><label for="adv-save">Sparzins p. a.</label><div class="inw"><input type="text" inputmode="decimal" autocomplete="off" id="adv-save" data-adv="saveRate" data-num="pct"><span class="u">%</span></div></div>
+      </div>
+      <div class="field"><label for="adv-follow">Anschlusszins (Annahme) p. a.</label><div class="inw"><input type="text" inputmode="decimal" autocomplete="off" id="adv-follow" data-adv="follow" data-num="pct"><span class="u">%</span></div></div>
+      <p class="hint">Der Anschlusszins gilt für Kredite ohne eigenen Anschlusszins. „Mehr pro Monat“ leer lassen, um alle Wege zu sehen.</p>
+    </div>
+    <div id="adv-res" style="display:flex;flex-direction:column;gap:22px"></div>
+    <div class="card">
       <h3>Gut zu wissen</h3>
       <ul class="tips">
-        <li><b>Rate erhöhen:</b> Viele Verträge erlauben einen Wechsel des Tilgungssatzes – frag bei der Bank nach. Die höhere Rate ist dann aber fest vereinbart.</li>
+        <li><b>Rate erhöhen:</b> Viele Verträge erlauben einen Wechsel des Tilgungssatzes – bei der Bank nachfragen. Die höhere Rate ist dann fest vereinbart.</li>
         <li><b>Zurücklegen:</b> Am Ende der Zinsbindung kannst du die Restschuld ganz oder teilweise ohne Vorfälligkeitsentschädigung zurückzahlen. Bis dahin bleibt das Geld verfügbar.</li>
-        <li><b>Sondertilgung:</b> Nur im vertraglich erlaubten Rahmen möglich (häufig 5 % der Darlehenssumme pro Jahr) – im Vertrag nachsehen.</li>
-        <li><b>Anschlussfinanzierung:</b> Ein Forward-Darlehen kann man sich meist bis zu etwa 5 Jahre vorher sichern. Mehrere Angebote vergleichen, nicht nur die Verlängerung der eigenen Bank.</li>
-        <li><b>Lange Zinsbindung:</b> Bei mehr als 10 Jahren Zinsbindung kannst du 10 Jahre nach vollständiger Auszahlung mit 6 Monaten Frist kündigen (§ 489 BGB).</li>
+        <li><b>Sondertilgung:</b> Nur im vertraglich erlaubten Rahmen (häufig 5 % der Darlehenssumme pro Jahr).</li>
+        <li><b>Anschlussfinanzierung:</b> Ein Forward-Darlehen lässt sich meist bis etwa 5 Jahre vorher sichern. Mehrere Angebote vergleichen.</li>
+        <li><b>Lange Zinsbindung:</b> Bei mehr als 10 Jahren kannst du 10 Jahre nach vollständiger Auszahlung mit 6 Monaten Frist kündigen (§ 489 BGB).</li>
         <li><b>Notgroschen:</b> Vor jeder Extra-Tilgung eine Reserve behalten, z. B. drei bis sechs Monatsausgaben.</li>
       </ul>
-      <p class="note">Die Empfehlung ist eine Rechenhilfe, keine Finanzberatung. Steuern auf Sparzinsen, Gebühren und Bankkonditionen sind nicht berücksichtigt.</p>
+      <p class="note">Rechenhilfe, keine Finanzberatung. Steuern auf Sparzinsen, Gebühren und Bankkonditionen sind nicht berücksichtigt.</p>
     </div>
   </div>
-  <p class="note"><b>Hinweis:</b> Schätzung. Zinsen = Restschuld × Sollzins ÷ 12 pro Monat, auf Cent gerundet; die letzte Rate wird an die Restschuld angepasst. Gerechnet wird ab dem Monat nach „Stand“. Sondertilgungen werden nach der Rate des gewählten Monats verbucht. Die Bankabrechnung kann abweichen. Eingaben bleiben nur in diesem Browser gespeichert.</p>
-  <div><button class="btn" id="reset" data-act="reset">Beispielwerte wiederherstellen</button></div>
-  <p class="note"><a href="tilgungsrechner.html" style="color:var(--accent);font-weight:600">Zum ausführlichen Rechner</a> (mit Szenario-Vergleich und Diagramm)</p>
+
+  <!-- Einstellungen -->
+  <div id="v-settings" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div><h2>Einstellungen</h2><p class="sub">Banken hinzufügen oder entfernen. Die Daten jeder Bank gibst du in der Übersicht ein.</p></div>
+    <div class="card">
+      <h3>Deine Banken</h3>
+      <div id="banklist" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div><button class="btn red" data-act="addBank">+ Bank hinzufügen</button></div>
+    </div>
+    <div class="card">
+      <h3>Daten</h3>
+      <p class="note">Alle Eingaben bleiben nur in diesem Browser auf diesem Gerät gespeichert.</p>
+      <div><button class="btn" id="reset" data-act="reset">Beispielwerte wiederherstellen</button></div>
+    </div>
+    <p class="note"><a href="tilgungsrechner.html">Zum ausführlichen Rechner</a> mit Szenario-Vergleich und Diagramm (nur in der GitHub-Version).</p>
+  </div>
+
+  <p class="note"><b>Hinweis:</b> Schätzung. Zinsen = Restschuld × Sollzins ÷ 12 pro Monat, auf Cent gerundet; die letzte Rate wird angepasst. Gerechnet wird ab dem Monat nach „Stand“. Sondertilgungen werden nach der Rate des gewählten Monats verbucht. Die Bankabrechnung kann abweichen.</p>
 </div>
 
 <script>
-(function(){
+{
 "use strict";
 const $ = s => document.querySelector(s);
 const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
-const KEY = 'tilgung-kompakt.v2';
+const KEY = 'tilgung-kompakt.v3', OLD = 'tilgung-kompakt.v2';
 const fE = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
 const fE0 = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 const fN2 = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fN0 = new Intl.NumberFormat('de-DE',{maximumFractionDigits:0});
 const fP = new Intl.NumberFormat('de-DE',{maximumFractionDigits:3,useGrouping:false});
 const fP2 = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const eur = v => v == null || !isFinite(v) ? '–' : fE.format(v);
 const eur0 = v => v == null || !isFinite(v) ? '–' : fE0.format(v);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const BANKS = [['#E8112F','#FFFFFF'],['#F2F3F5','#20232A'],['#8D95A4','#20232A'],['#FF8A9A','#20232A'],['#C7CBD2','#20232A'],['#A50C22','#FFFFFF']];
+const bc = i => BANKS[i % BANKS.length];
 function pn(s){ if (typeof s === 'number') return s; s = String(s == null ? '' : s).trim().replace(/[\s€%]/g,''); if (!s) return NaN;
   if (s.includes(',')) s = s.replace(/\./g,'').replace(',','.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
   const n = Number(s); return isFinite(n) ? n : NaN; }
@@ -270,40 +339,54 @@ const mS = i => Math.floor(i/12) + '-' + String(i%12+1).padStart(2,'0');
 function dur(n){ n = Math.max(0, Math.round(n)); const y = Math.floor(n/12), m = n%12; return y ? y + ' J.' + (m ? ' ' + m + ' Mon.' : '') : m + ' Mon.'; }
 const D = new Date(), NOW = D.getFullYear()*12 + D.getMonth();
 
-function defaults(){ return { chain:false, loans:[
+// ---------- Zustand ----------
+const exampleLoans = () => [
   { name:'Schwäbisch Hall', orig:250000, balance:200512.45, stand:mS(NOW), zins:1.45, rate:822.92, end:'2034-05', follow:null, stAmount:2000, stMonth:12, stYears:{} },
-  { name:'Genobank', orig:120000, balance:97361.39, stand:mS(NOW), zins:1.1, rate:410, end:'2030-10', follow:null, stAmount:0, stMonth:12, stYears:{} } ] }; }
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
-if (!S || !Array.isArray(S.loans) || S.loans.length !== 2) S = defaults();
-S.loans.forEach(L => { if (!L.stYears || typeof L.stYears !== 'object') L.stYears = {}; });
-function ensureExtras(){
-  if (!S.ui || typeof S.ui !== 'object') S.ui = {};
-  if (!['data','play','advice'].includes(S.ui.view)) S.ui.view = 'data';
-  if (!Array.isArray(S.ui.stOpen)) S.ui.stOpen = [false, false];
-  if (S.ui.playLoan !== 0 && S.ui.playLoan !== 1) S.ui.playLoan = 0;
-  if (!Array.isArray(S.play) || S.play.length !== 2) S.play = [0, 1].map(() => ({ rate:0, st:0, lump:0, lumpDate:mS(NOW + 1), follow:null }));
-  if (!S.adv || typeof S.adv !== 'object') S.adv = { budget:null, saveRate:2, follow:3.8 };
+  { name:'Genobank', orig:120000, balance:97361.39, stand:mS(NOW), zins:1.1, rate:410, end:'2030-10', follow:null, stAmount:0, stMonth:12, stYears:{} } ];
+const newLoan = n => ({ name:'Bank ' + n, orig:null, balance:null, stand:mS(NOW), zins:null, rate:null, end:'', follow:null, stAmount:0, stMonth:12, stYears:{} });
+const playDefault = () => ({ rate:0, st:0, lump:0, lumpDate:mS(NOW + 1), follow:null });
+function defaults(){ return { v:3, chain:false, loans:exampleLoans(), play:[], ui:{}, adv:{ budget:null, saveRate:2, follow:3.8 },
+  god:{ on:false, amount:500000, zins:3, master:'tilg', tilg:2, rate:null, years:10, follow:null, st:0, stMonth:12, wish:null } }; }
+function load(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+  if (!d) { try { const o = JSON.parse(localStorage.getItem(OLD)); if (o && Array.isArray(o.loans)) { d = defaults(); d.loans = o.loans; d.chain = !!o.chain; if (o.adv) d.adv = o.adv; if (Array.isArray(o.play)) d.play = o.play; } } catch(e) {} }
+  return d && Array.isArray(d.loans) && d.loans.length ? d : defaults();
 }
-ensureExtras();
+let S = load();
+function ensure(){
+  const def = defaults();
+  S.loans.forEach(L => { if (!L.stYears || typeof L.stYears !== 'object') L.stYears = {}; });
+  if (!Array.isArray(S.play)) S.play = [];
+  while (S.play.length < S.loans.length) S.play.push(playDefault());
+  S.play.length = S.loans.length;
+  S.ui = Object.assign({ view:'data', bank:0, playBank:0, stOpen:false, planAll:false, planBank:false, planGod:false }, S.ui || {});
+  if (!['data','play','advice','settings'].includes(S.ui.view)) S.ui.view = 'data';
+  S.ui.bank = Math.min(Math.max(0, S.ui.bank|0), S.loans.length - 1);
+  S.ui.playBank = Math.min(Math.max(0, S.ui.playBank|0), S.loans.length - 1);
+  S.adv = Object.assign(def.adv, S.adv || {});
+  S.god = Object.assign(def.god, S.god || {});
+}
+ensure();
 let sT = 0;
 function save(){ clearTimeout(sT); sT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }, 250); }
+const nm = i => esc(S.loans[i] && S.loans[i].name || ('Bank ' + (i + 1)));
 
-// ---- Rechnen ----
+// ---------- Rechenkern ----------
 function prep(L){
   const P = { orig:pn(L.orig), B:pn(L.balance), stand:pm(L.stand), zins:pn(L.zins), rate:pn(L.rate), end:pm(L.end),
-    follow: isFinite(pn(L.follow)) ? pn(L.follow) : pn(L.zins), stAmount: Math.max(0, pn(L.stAmount) || 0), stMonth: +L.stMonth || 12, stYears:{} };
+    follow: isFinite(pn(L.follow)) ? pn(L.follow) : pn(L.zins), stAmount:Math.max(0, pn(L.stAmount) || 0), stMonth:+L.stMonth || 12, stYears:{} };
   for (const y in L.stYears) { const v = pn(L.stYears[y]); if (isFinite(v)) P.stYears[y] = Math.max(0, v); }
   const err = [];
   if (!(P.B >= 0)) err.push('Restschuld heute fehlt.');
-  if (!isFinite(P.stand)) err.push('Stand (Monat) fehlt.');
+  if (!isFinite(P.stand)) err.push('Stand der Restschuld fehlt.');
   if (!(P.zins >= 0)) err.push('Sollzins fehlt.');
   if (!(P.rate > 0)) err.push('Monatliche Rate fehlt.');
-  if (!isFinite(P.end)) err.push('Vertragsende fehlt.');
+  if (!isFinite(P.end)) err.push('„Läuft bis“ fehlt.');
+  if (!err.length && P.B > 0) { const i0 = r2(P.B * (P.stand + 1 <= P.end ? P.zins : P.follow) / 1200); if (P.rate <= i0) err.push('Die Rate (' + eur(P.rate) + ') ist nicht höher als der Monatszins (' + eur(i0) + ') – so wird der Kredit nie getilgt.'); }
   P.err = err;
   return P;
 }
-// Sondertilgung für Jahr y: eigener Wert, sonst Standardbetrag
 const stFor = (P, y) => P.stYears[y] != null ? P.stYears[y] : P.stAmount;
 function sim(P, o){
   o = o || {};
@@ -315,15 +398,16 @@ function sim(P, o){
     if (m >= limit || B > P.B * 3 + 1000) { never = true; break; }
     const z = m <= P.end ? P.zins : P.follow;
     const i = r2(B * z / 1200);
-    const pm_ = (m > P.end && o.payAfter != null) ? o.payAfter : pay;
-    let pr = r2(pm_ - i), p = pm_;
+    const pp = (m > P.end && o.payAfter != null) ? o.payAfter : pay;
+    let pr = r2(pp - i), p = pp;
     if (pr >= B) { pr = B; p = r2(B + i); }
     B = r2(B - pr);
     let st = 0;
     if (m % 12 + 1 === P.stMonth) st = stFor(P, Math.floor(m/12)) + (o.stExtra || 0);
     if (o.lumpM === m) st += o.lumpAmt || 0;
     st = Math.min(st, B);
-    let ex = 0; if (o.extraFrom != null && m >= o.extraFrom) ex = Math.min(o.extraAmt, B - st);
+    let ex = 0; if (o.extras) for (const e of o.extras) if (m >= e.from) ex += e.amt;
+    ex = Math.min(ex, B - st);
     st = r2(st); ex = r2(Math.max(0, ex)); B = r2(B - st - ex);
     I += i; stSum += st + ex;
     if (m <= P.end) { Iend += i; tEnd += pr + st + ex; stEnd += st + ex; }
@@ -332,9 +416,8 @@ function sim(P, o){
     m++;
   }
   if (balEnd == null) balEnd = never && P.end >= m ? B : 0;
-  return { rows, first, never, B, payoff: never ? null : (rows.length ? rows[rows.length-1].m : P.stand), I: r2(I), Iend: r2(Iend), tEnd: r2(tEnd), stSum: r2(stSum), stEnd: r2(stEnd), balEnd };
+  return { rows, first, never, B, payoff: never ? null : (rows.length ? rows[rows.length-1].m : P.stand), I:r2(I), Iend:r2(Iend), tEnd:r2(tEnd), stSum:r2(stSum), stEnd:r2(stEnd), balEnd };
 }
-// Rate, mit der die Restschuld zum Vertragsende 0 € ist (Sondertilgungen eingerechnet)
 function needRate(P, o){
   const n = P.end - P.stand;
   if (n < 1) return null;
@@ -346,243 +429,556 @@ function needRate(P, o){
   if (endB(r) > 0.004) r = r2(r + 0.01);
   return r;
 }
-
-// ---- Eingaben ----
-function fmtIn(v, money, blankZero){ const n = pn(v); if (blankZero && n === 0) return ''; return isFinite(n) ? (money ? fN2.format(n) : fP.format(n)) : ''; }
-function fld(i, k, label, val, kind, ph, blankZero){
-  const id = 'f' + i + k, data = 'data-i="' + i + '" data-k="' + k + '"';
-  let inp;
-  if (kind === 'month') inp = '<input type="month" id="' + id + '" ' + data + ' value="' + esc(val) + '" placeholder="JJJJ-MM">';
-  else if (kind === 'text') inp = '<input type="text" class="plain" id="' + id + '" ' + data + ' value="' + esc(val) + '">';
-  else inp = '<input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" ' + data + ' data-num="' + kind + '" value="' + esc(fmtIn(val, kind === 'money', blankZero)) + '" placeholder="' + esc(ph || '') + '"' + (blankZero ? ' data-blank="1"' : '') + '><span class="unit">' + (kind === 'money' ? '€' : '%') + '</span>';
-  return '<div class="field"><label for="' + id + '">' + label + '</label><div class="inwrap">' + inp + '</div></div>';
-}
-function renderInputs(){
-  $('#loans').innerHTML = S.loans.map((L, i) =>
-    '<section class="card" aria-label="' + esc(L.name) + '" style="--band:var(--band' + (i+1) + ');--soft:var(--soft' + (i+1) + ');--c:var(--c' + (i+1) + ')">' +
-    '<div class="band"><div class="top"><h2 id="n' + i + '">' + esc(L.name || ('Kredit ' + (i+1))) + '</h2><span class="pt" id="pt' + i + '"></span></div><div class="bar" aria-hidden="true"><i id="pg' + i + '"></i></div></div>' +
-    fld(i, 'name', 'Bezeichnung', L.name, 'text') +
-    '<div class="grid2">' +
-      fld(i, 'orig', 'Darlehensbetrag', L.orig, 'money') +
-      fld(i, 'balance', 'Restschuld heute', L.balance, 'money') +
-      fld(i, 'zins', 'Sollzins p. a.', L.zins, 'pct') +
-      fld(i, 'rate', 'Monatliche Rate', L.rate, 'money') +
-      fld(i, 'end', 'Darlehen läuft bis', L.end, 'month') +
-      fld(i, 'stand', 'Stand der Restschuld', L.stand, 'month') +
-    '</div>' +
-    '<p class="hint">„Läuft bis“ = Ende der Zinsbindung bzw. des Vertrags (letzte Rate zum vereinbarten Zins). „Stand“ = Monat, nach dessen Rate die Restschuld gilt.</p>' +
-    '<details class="box stbox" data-sti="' + i + '"' + (S.ui.stOpen[i] ? ' open' : '') + '><summary><h3>Sondertilgung pro Jahr</h3><span class="sum" id="stsum' + i + '"></span></summary><div class="stbody">' +
-      '<div class="grid2">' + fld(i, 'stAmount', 'Standard je Jahr', L.stAmount, 'money', '0,00', true) +
-      '<div class="field"><label for="f' + i + 'stMonth">im Monat</label><select id="f' + i + 'stMonth" data-i="' + i + '" data-k="stMonth">' + MON.map((n, j) => '<option value="' + (j+1) + '"' + (+L.stMonth === j+1 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div></div>' +
-      '<div id="years' + i + '"></div><div id="ask' + i + '"></div>' +
-    '</div></details>' +
-    '<details><summary>Nach Vertragsende (optional)</summary><div style="padding-top:8px">' + fld(i, 'follow', 'Anschlusszins p. a.', L.follow, 'pct', 'wie bisher') +
-      '<p class="hint" style="margin-top:6px">Nur für „schuldenfrei am“: Wie teuer die Restschuld nach Vertragsende weiterläuft. Leer = gleicher Zins. Rate bleibt gleich.</p></div></details>' +
-    '<div id="r' + i + '"></div></section>').join('');
-  S.loans.forEach((_, i) => renderYears(i));
-  $('#chain').checked = !!S.chain;
-}
-function renderYears(i){
-  const L = S.loans[i], P = prep(L), box = $('#years' + i);
-  if (!isFinite(P.stand) || !isFinite(P.end)) { box.innerHTML = '<p class="hint">Bitte „Stand“ und „läuft bis“ ausfüllen, dann erscheinen hier die einzelnen Jahre.</p>'; return; }
-  const years = [];
-  for (let y = Math.floor((P.stand + 1) / 12); y <= Math.floor(P.end / 12); y++) {
-    const m = y * 12 + P.stMonth - 1;
-    if (m > P.stand && m <= P.end) years.push(y);
-  }
-  if (!years.length) { box.innerHTML = '<p class="hint">Bis zum Vertragsende fällt kein Sondertilgungsmonat mehr an.</p>'; return; }
-  const anyCustom = years.some(y => L.stYears[y] != null);
-  box.innerHTML = '<p class="hint" style="margin-bottom:8px">Einzelne Jahre anpassen (überschreibt den Standard). Nach Vertragsende gilt der Standard weiter.</p>' +
-    '<div class="years">' + years.map(y => {
-      const own = L.stYears[y] != null, v = own ? L.stYears[y] : pn(L.stAmount);
-      return '<div class="field' + (own ? ' custom' : '') + '"><label for="y' + i + '_' + y + '">' + MON[P.stMonth-1].slice(0,3) + '. ' + y + (own ? ' · eigener Wert' : '') + '</label><div class="inwrap"><input type="text" inputmode="decimal" autocomplete="off" id="y' + i + '_' + y + '" data-i="' + i + '" data-y="' + y + '" data-num="money" data-blank="1" placeholder="0,00" value="' + esc(fmtIn(v, true, true)) + '"><span class="unit">€</span></div></div>';
-    }).join('') + '</div>';
-  showAsk(i, null);
-}
 function stYearsList(P){
   const ys = [];
   if (!isFinite(P.stand) || !isFinite(P.end)) return ys;
   for (let y = Math.floor((P.stand + 1) / 12); y <= Math.floor(P.end / 12); y++) { const m = y * 12 + P.stMonth - 1; if (m > P.stand && m <= P.end) ys.push(y); }
   return ys;
 }
-// Rückfrage nach Änderung eines Jahres + Zurücksetzen-Knopf
-function showAsk(i, y){
-  const L = S.loans[i], P = prep(L), box = $('#ask' + i); if (!box) return;
+function balAt(s, P, m){ if (!s) return 0; if (m <= P.stand) return P.B; const r = s.rows[m - s.first]; return r ? r.B : (s.never ? s.B : 0); }
+let C = null;
+function compute(){
+  const P = S.loans.map(prep), ok = P.map(p => !p.err.length);
+  const base = P.map((p, i) => ok[i] ? sim(p) : null), s = base.slice();
+  const valid = P.map((_, i) => i).filter(i => ok[i] && !base[i].never);
+  let chain = null;
+  if (valid.length >= 2) {
+    const target = valid.reduce((a, b) => base[b].payoff > base[a].payoff ? b : a);
+    const ex = valid.filter(j => j !== target).map(j => ({ from: base[j].payoff + 1, amt: P[j].rate, j })).sort((a, b) => a.from - b.from);
+    chain = { target, ex };
+    if (S.chain) s[target] = sim(P[target], { extras: ex });
+  }
+  return { P, ok, base, s, chain };
+}
+
+// ---------- Eingabefelder ----------
+function fmtIn(v, money, blank){ const n = pn(v); if (blank && n === 0) return ''; return isFinite(n) ? (money ? fN2.format(n) : fP.format(n)) : ''; }
+function fld(k, label, val, kind, ph, blank, attr){
+  attr = attr || 'data-k="' + k + '"';
+  const id = 'f-' + k;
+  let inp;
+  if (kind === 'month') inp = '<input type="month" id="' + id + '" ' + attr + ' value="' + esc(val || '') + '" placeholder="JJJJ-MM">';
+  else if (kind === 'text') inp = '<input type="text" class="plain" id="' + id + '" ' + attr + ' value="' + esc(val) + '">';
+  else inp = '<input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" ' + attr + ' data-num="' + kind + '" value="' + esc(fmtIn(val, kind === 'money', blank)) + '" placeholder="' + esc(ph || '') + '"' + (blank ? ' data-blank="1"' : '') + '><span class="u">' + (kind === 'money' ? '€' : '%') + '</span>';
+  return '<div class="field"><label for="' + id + '">' + label + '</label><div class="inw">' + inp + '</div></div>';
+}
+const monthSel = (id, val, attr) => '<select id="' + id + '" ' + attr + '>' + MON.map((n, j) => '<option value="' + (j+1) + '"' + (+val === j+1 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
+function tabsHtml(cur, act){
+  return S.loans.map((L, i) => { const c = bc(i); return '<button data-act="' + act + '" data-v="' + i + '" aria-pressed="' + (i === cur) + '" style="--c:' + c[0] + ';--cf:' + c[1] + '"><i></i>' + nm(i) + '</button>'; }).join('');
+}
+
+// ---------- Übersicht: Bank-Panel ----------
+function renderBank(){
+  const i = S.ui.bank, L = S.loans[i], c = bc(i);
+  $('#banktabs').innerHTML = tabsHtml(i, 'bank');
+  const el = $('#bank');
+  el.style.setProperty('--c', c[0]);
+  el.innerHTML =
+    '<div class="bankhead"><h2 id="bname">' + nm(i) + '</h2><span class="pc" id="bpc"></span></div><div class="bankbar" aria-hidden="true"><i id="bbar"></i></div>' +
+    fld('name', 'Bezeichnung', L.name, 'text') +
+    '<div class="grid2">' +
+      fld('orig', 'Darlehensbetrag', L.orig, 'money') + fld('balance', 'Restschuld heute', L.balance, 'money') +
+      fld('zins', 'Sollzins p. a.', L.zins, 'pct') + fld('rate', 'Monatliche Rate', L.rate, 'money') +
+      fld('end', 'Darlehen läuft bis', L.end, 'month') + fld('stand', 'Stand der Restschuld', L.stand, 'month') +
+    '</div>' +
+    '<p class="hint">„Läuft bis“ = Ende der Zinsbindung bzw. des Vertrags. „Stand“ = Monat, nach dessen Rate die Restschuld gilt.</p>' +
+    '<details class="fold" id="stfold"' + (S.ui.stOpen ? ' open' : '') + '><summary>Sondertilgung pro Jahr<span class="sum" id="stsum"></span></summary><div class="foldbody">' +
+      '<div class="grid2">' + fld('stAmount', 'Standard je Jahr', L.stAmount, 'money', '0,00', true) +
+      '<div class="field"><label for="f-stMonth">im Monat</label>' + monthSel('f-stMonth', L.stMonth, 'data-k="stMonth"') + '</div></div>' +
+      '<div id="years"></div><div id="ask"></div>' +
+    '</div></details>' +
+    '<details class="fold"><summary>Nach Vertragsende (optional)</summary><div class="foldbody">' + fld('follow', 'Anschlusszins p. a.', L.follow, 'pct', 'wie bisher') +
+      '<p class="hint">Für „schuldenfrei am“: Zins, zu dem die Restschuld nach Vertragsende weiterläuft. Leer = gleicher Zins, Rate bleibt gleich.</p></div></details>' +
+    '<div id="bres" style="display:flex;flex-direction:column;gap:12px"></div>' +
+    '<div class="plan" id="plan-bank"></div>';
+  renderYears();
+}
+function renderYears(){
+  const i = S.ui.bank, L = S.loans[i], P = prep(L), box = $('#years');
+  if (!box) return;
+  const ys = stYearsList(P);
+  if (!isFinite(P.stand) || !isFinite(P.end)) { box.innerHTML = '<p class="hint">Bitte „Stand“ und „läuft bis“ ausfüllen, dann erscheinen hier die einzelnen Jahre.</p>'; showAsk(null); return; }
+  if (!ys.length) { box.innerHTML = '<p class="hint">Bis zum Vertragsende fällt kein Sondertilgungsmonat mehr an.</p>'; showAsk(null); return; }
+  box.innerHTML = '<p class="hint" style="margin-bottom:8px">Einzelne Jahre anpassen. Nach Vertragsende gilt der Standard weiter.</p><div class="years">' + ys.map(y => {
+    const own = L.stYears[y] != null, v = own ? L.stYears[y] : pn(L.stAmount);
+    return '<div class="field' + (own ? ' own' : '') + '"><label for="y-' + y + '">' + MON[P.stMonth-1].slice(0,3) + '. ' + y + (own ? ' · eigener Wert' : '') + '</label><div class="inw"><input type="text" inputmode="decimal" autocomplete="off" id="y-' + y + '" data-y="' + y + '" data-num="money" data-blank="1" placeholder="0,00" value="' + esc(fmtIn(v, true, true)) + '"><span class="u">€</span></div></div>';
+  }).join('') + '</div>';
+  showAsk(null);
+}
+function showAsk(y){
+  const L = S.loans[S.ui.bank], P = prep(L), box = $('#ask'); if (!box) return;
   const ys = stYearsList(P), later = y != null ? ys.filter(x => x > y) : [];
   let h = '';
   if (y != null && later.length) {
     const v = pn(L.stYears[y]) || 0;
-    h += '<div class="ask" role="group" aria-label="Wert übernehmen"><span><b>' + eur(v) + '</b> für ' + y + ' eingetragen. Auch für die restlichen Jahre ' + later[0] + (later.length > 1 ? '–' + later[later.length - 1] : '') + ' übernehmen?</span>' +
-      '<div class="row"><button class="btn primary" data-act="applyLater" data-i="' + i + '" data-y="' + y + '">Ja, übernehmen</button><button class="btn" data-act="noAsk" data-i="' + i + '">Nein, nur ' + y + '</button></div></div>';
+    h += '<div class="ask"><span><b>' + eur(v) + '</b> für ' + y + ' eingetragen. Auch für die restlichen Jahre ' + later[0] + (later.length > 1 ? '–' + later[later.length-1] : '') + ' übernehmen?</span>' +
+      '<div class="row"><button class="btn red" data-act="applyLater" data-y="' + y + '">Ja, übernehmen</button><button class="btn" data-act="noAsk">Nein, nur ' + y + '</button></div></div>';
   }
-  if (ys.some(x => L.stYears[x] != null)) h += '<div style="margin-top:' + (h ? '10px' : '0') + '"><button class="btn" data-act="resetYears" data-i="' + i + '">Alle Jahre auf Standard setzen</button></div>';
+  if (ys.some(x => L.stYears[x] != null)) h += '<div style="margin-top:' + (h ? '10px' : '0') + '"><button class="btn" data-act="resetYears">Alle Jahre auf Standard setzen</button></div>';
   box.innerHTML = h;
 }
 
-// ---- Ausgabe ----
-function yearTable(P, s){
+// ---------- Tilgungsplan ----------
+function planToggle(key, title, subtitle){
+  const open = !!S.ui[key];
+  return '<button class="planbtn" data-act="plan" data-v="' + key + '" aria-expanded="' + open + '"><b>' + title + '</b><span>' + subtitle + '</span><span class="arr" aria-hidden="true">›</span></button>';
+}
+function yearAgg(s){
   const map = new Map();
   for (const r of s.rows) { const y = Math.floor(r.m/12); let a = map.get(y); if (!a) map.set(y, a = { y, pay:0, i:0, t:0, st:0, B:0 });
     a.pay += r.p + r.st; a.i += r.i; a.t += r.pr + r.st; a.st += r.st; a.B = r.B; }
-  const ey = Math.floor(P.end / 12);
-  return '<details><summary>Jahresübersicht</summary><div class="tablewrap"><table><thead><tr><th>Jahr</th><th>Gezahlt €</th><th>Zinsen €</th><th>Tilgung €</th><th>Sondertilg. €</th><th>Restschuld €</th></tr></thead><tbody>' +
-    Array.from(map.values()).map(a => '<tr' + (a.y === ey ? ' class="mark"' : '') + '><td>' + a.y + '</td><td>' + fN2.format(a.pay) + '</td><td>' + fN2.format(a.i) + '</td><td>' + fN2.format(a.t) + '</td><td>' + fN2.format(a.st) + '</td><td>' + fN2.format(a.B) + '</td></tr>').join('') +
-    '</tbody></table></div><p class="hint" style="margin-top:6px">Markiert: Jahr des Vertragsendes (' + mF(P.end) + ').</p></details>';
+  return Array.from(map.values());
 }
-function renderResult(i, P, s, base){
-  const box = $('#r' + i);
-  if (P.err.length) { box.innerHTML = P.err.map(e => '<p class="msg">' + esc(e) + '</p>').join(''); return; }
-  const i0 = r2(P.B * (P.stand + 1 <= P.end ? P.zins : P.follow) / 1200);
-  if (P.rate <= i0 && P.B > 0) { box.innerHTML = '<p class="msg">Die Rate (' + eur(P.rate) + ') ist nicht höher als der Monatszins (' + eur(i0) + ') – der Kredit wird so nie getilgt.</p>'; return; }
-  const r0 = s.rows[0], need = needRate(P), ended = P.end <= P.stand;
-  const msgs = [];
-  if (P.orig > 0 && P.B > P.orig) msgs.push('<p class="msg">Die Restschuld ist höher als der Darlehensbetrag – bitte prüfen.</p>');
-  if (ended) msgs.push('<p class="msg info">Das Vertragsende liegt nicht in der Zukunft – gerechnet wird mit dem Anschlusszins.</p>');
-  if (s.never) msgs.push('<p class="msg">Nach Vertragsende reicht die Rate beim Anschlusszins nicht – der Kredit wird nicht getilgt.</p>');
-  const paidOffBefore = !s.never && s.payoff <= P.end;
-  let needTxt = '';
-  if (need != null && !paidOffBefore) {
-    const d = r2(need - P.rate);
-    needTxt = '<div class="hi"><p class="l">Rate für 0 € zum ' + mF(P.end) + '</p><p class="v">' + eur(need) + '</p><p class="s">' + (d > 0 ? eur(d) + ' mehr als jetzt' : 'deine Rate reicht') + ' · ' + (P.end - P.stand) + ' Raten, Sondertilgungen eingerechnet</p>' +
-      '<div style="margin-top:8px"><button class="btn primary" data-act="useRate" data-i="' + i + '" data-v="' + need + '">Diese Rate übernehmen</button></div></div>';
+function planOne(P, s, color, endM){
+  const ys = yearAgg(s), ey = isFinite(endM) ? Math.floor(endM/12) : null;
+  const tot = ys.reduce((a, r) => ({ pay:a.pay + r.pay, i:a.i + r.i, t:a.t + r.t, st:a.st + r.st }), { pay:0, i:0, t:0, st:0 });
+  const max = P.B || 1;
+  return '<div class="scroll"><table><thead><tr><th>Jahr</th><th>Gezahlt €</th><th>Zinsen €</th><th>Tilgung €</th><th>Sondertilg. €</th><th>Restschuld €</th></tr></thead><tbody>' +
+    ys.map(r => '<tr' + (r.y === ey ? ' class="mk"' : '') + '><td>' + r.y + '</td><td>' + fN0.format(r.pay) + '</td><td>' + fN0.format(r.i) + '</td><td>' + fN0.format(r.t) + '</td><td>' + fN0.format(r.st) + '</td>' +
+      '<td class="rb"><span class="t">' + fN0.format(r.B) + '</span><span class="m"><i style="width:' + (r.B / max * 100) + '%;background:' + color + '"></i></span></td></tr>').join('') +
+    '<tr class="sum"><td>Summe</td><td>' + fN0.format(tot.pay) + '</td><td>' + fN0.format(tot.i) + '</td><td>' + fN0.format(tot.t) + '</td><td>' + fN0.format(tot.st) + '</td><td></td></tr>' +
+    '</tbody></table></div>' + (ey != null ? '<p class="small">Rot hinterlegt: Jahr des Vertragsendes (' + mF(endM) + ').</p>' : '');
+}
+function renderPlanBank(){
+  const box = $('#plan-bank'); if (!box) return;
+  const i = S.ui.bank;
+  if (!C.ok[i]) { box.innerHTML = ''; return; }
+  box.innerHTML = planToggle('planBank', 'Tilgungsplan ' + nm(i), 'Jahr für Jahr: Zahlungen, Zinsen, Tilgung, Restschuld') +
+    (S.ui.planBank ? planOne(C.P[i], C.s[i], bc(i)[0], C.P[i].end) : '');
+}
+function renderPlanAll(){
+  const box = $('#plan-all');
+  const idx = C.P.map((_, i) => i).filter(i => C.ok[i]);
+  if (!idx.length) { box.innerHTML = ''; return; }
+  let html = planToggle('planAll', 'Tilgungsplan gesamt', 'Alle ' + (idx.length > 1 ? idx.length + ' Banken' : 'Kredite') + ' zusammen, Jahr für Jahr');
+  if (S.ui.planAll) {
+    const y0 = Math.min(...idx.map(i => Math.floor(C.s[i].first / 12)));
+    const y1 = Math.max(...idx.map(i => Math.floor((C.s[i].first + Math.max(0, C.s[i].rows.length - 1)) / 12)));
+    const max = idx.reduce((a, i) => a + C.P[i].B, 0) || 1;
+    const aggs = idx.map(i => new Map(yearAgg(C.s[i]).map(r => [r.y, r])));
+    const tot = { pay:0, i:0, t:0 };
+    let rows = '';
+    for (let y = y0; y <= y1; y++) {
+      let pay = 0, it = 0, t = 0; const bals = [];
+      idx.forEach((i, k) => { const a = aggs[k].get(y); if (a) { pay += a.pay; it += a.i; t += a.t; } bals.push(balAt(C.s[i], C.P[i], y * 12 + 11)); });
+      tot.pay += pay; tot.i += it; tot.t += t;
+      const B = bals.reduce((a, b) => a + b, 0);
+      rows += '<tr><td>' + y + '</td><td>' + fN0.format(pay) + '</td><td>' + fN0.format(it) + '</td><td>' + fN0.format(t) + '</td>' +
+        '<td class="rb"><span class="t">' + fN0.format(B) + '</span><span class="m">' + bals.map((b, k) => '<i style="width:' + (b / max * 100) + '%;background:' + bc(idx[k])[0] + '"></i>').join('') + '</span></td></tr>';
+    }
+    html += '<div class="planlegend">' + idx.map(i => '<span style="--c:' + bc(i)[0] + '">' + nm(i) + '</span>').join('') + '</div>' +
+      '<div class="scroll"><table><thead><tr><th>Jahr</th><th>Gezahlt €</th><th>Zinsen €</th><th>Tilgung €</th><th>Restschuld €</th></tr></thead><tbody>' + rows +
+      '<tr class="sum"><td>Summe</td><td>' + fN0.format(tot.pay) + '</td><td>' + fN0.format(tot.i) + '</td><td>' + fN0.format(tot.t) + '</td><td></td></tr></tbody></table></div>' +
+      (S.chain ? '<p class="small">Mit Umschichtung der frei werdenden Raten.</p>' : '');
   }
-  const chainNote = base && base.payoff !== s.payoff ? '<p class="s">ohne Umschichtung ' + (base.payoff != null ? mF(base.payoff) : 'nie') + '</p>' : '';
-  box.innerHTML = msgs.join('') + '<div class="res">' +
-    (ended ? '' : '<div class="hi key"><p class="l">Restschuld zum Vertragsende ' + mF(P.end) + '</p><p class="v' + (s.balEnd <= 0.004 ? ' good' : '') + '">' + eur(s.balEnd) + '</p><p class="s">' + (paidOffBefore ? 'schon ' + mF(s.payoff) + ' abbezahlt' : 'noch ' + dur(P.end - P.stand) + ' bis dahin') + '</p></div>') +
-    (ended ? '' : '<div><p class="l">Zinsen bis Vertragsende</p><p class="v">' + eur(s.Iend) + '</p></div>' +
-    '<div><p class="l">Tilgung bis Vertragsende</p><p class="v">' + eur(s.tEnd) + '</p><p class="s">davon Sondertilg. ' + eur0(s.stEnd) + '</p></div>') +
-    '<div><p class="l">Schuldenfrei</p><p class="v">' + (s.never ? 'nie' : mF(s.payoff)) + '</p><p class="s">' + (s.never ? '' : 'in ' + dur(s.payoff - P.stand)) + '</p>' + chainNote + '</div>' +
-    '<div><p class="l">Zinsen bis schuldenfrei</p><p class="v">' + eur(s.never ? null : s.I) + '</p><p class="s">' + (paidOffBefore || P.follow === P.zins ? '' : 'nach Vertragsende ' + fP2.format(P.follow) + ' %') + '</p></div>' +
-    (r0 ? '<div class="hi"><p class="l">Nächste Rate ' + mF(r0.m) + '</p><p class="s">' + eur(r0.i) + ' Zinsen + ' + eur(r0.pr) + ' Tilgung' + (P.B > 0 ? ' · Tilgungssatz aktuell ' + fP2.format(r0.pr * 1200 / P.B) + ' %' : '') + (P.orig > 0 ? ' · bisher getilgt ' + eur0(P.orig - P.B) + ' (' + fP.format(Math.round((P.orig - P.B) / P.orig * 1000) / 10) + ' %)' : '') + '</p></div>' : '') +
-    needTxt +
-    '</div>' + yearTable(P, s);
+  box.innerHTML = html;
 }
 
+// ---------- Übersicht: Ausgabe ----------
+function renderHero(){
+  const h = $('#hero'), { P, ok, s } = C;
+  const idx = P.map((_, i) => i).filter(i => ok[i]);
+  if (!idx.length) { h.innerHTML = '<p class="label">Komplett schuldenfrei am</p><p class="big">–</p><p class="hsub">Bitte die Daten deiner Bank unten eintragen.</p>'; return; }
+  const never = idx.some(i => s[i].never), end = never ? null : Math.max(...idx.map(i => s[i].payoff));
+  const startM = Math.min(...idx.map(i => P[i].stand));
+  const O = idx.reduce((a, i) => a + (P[i].orig > 0 ? P[i].orig : 0), 0), Bt = idx.reduce((a, i) => a + P[i].B, 0);
+  const missing = P.length - idx.length;
+  let prog = '';
+  if (O > 0) {
+    const paid = idx.map(i => Math.max(0, (P[i].orig > 0 ? P[i].orig : 0) - P[i].B)), pt = paid.reduce((a, b) => a + b, 0);
+    prog = '<div class="prog"><div class="lbl"><span>Schon getilgt: <b>' + eur0(pt) + '</b></span><b>' + fP.format(Math.round(pt / O * 1000) / 10) + ' %</b></div>' +
+      '<div class="bar" role="img" aria-label="' + fN0.format(pt / O * 100) + ' Prozent getilgt">' + idx.map((i, k) => '<i style="width:' + (paid[k] / O * 100) + '%;background:' + bc(i)[0] + '"></i>').join('') + '</div>' +
+      '<div class="lbl"><span>von ' + eur0(O) + ' Darlehen</span><span>noch ' + eur0(Bt) + '</span></div></div>';
+  }
+  h.innerHTML = '<div><p class="label">Komplett schuldenfrei am</p><p class="big">' + (never ? 'nie' : mF(end)) + '</p>' +
+    '<p class="hsub">' + (never ? 'Mit den aktuellen Raten wird nicht alles getilgt.' : 'in ' + dur(end - startM) + (S.chain && C.chain ? ' · mit Umschichtung' : '')) + (missing ? ' · ' + missing + ' Bank' + (missing > 1 ? 'en' : '') + ' noch unvollständig' : '') + '</p></div>' + prog +
+    '<div class="stats">' +
+      '<div><p class="label">Restschuld heute</p><p class="v">' + eur0(Bt) + '</p></div>' +
+      '<div><p class="label">Rate pro Monat</p><p class="v">' + eur(idx.reduce((a, i) => a + P[i].rate, 0)) + '</p><p class="s">alle zusammen</p></div>' +
+      '<div><p class="label">Zinsen bis schuldenfrei</p><p class="v">' + eur0(never ? null : idx.reduce((a, i) => a + s[i].I, 0)) + '</p></div>' +
+      '<div><p class="label">Sondertilgungen</p><p class="v">' + eur0(idx.reduce((a, i) => a + s[i].stSum, 0)) + '</p><p class="s">' + (S.chain && C.chain ? 'inkl. Umschichtung' : 'gesamt geplant') + '</p></div>' +
+    '</div>' +
+    '<div class="ends"><p class="label">Restschuld zum Vertragsende</p>' + idx.map(i =>
+      '<div class="end" style="--c:' + bc(i)[0] + '"><span class="dot"></span><span class="n">' + nm(i) + ' · ' + mF(P[i].end) + '</span><b>' + (P[i].end <= P[i].stand ? 'abgelaufen' : eur(s[i].balEnd)) + '</b></div>').join('') + '</div>';
+}
+function renderChain(){
+  const el = $('#chain-info'), ch = C.chain;
+  $('#chain').checked = !!S.chain;
+  if (!ch) { el.textContent = S.loans.length < 2 ? 'Erst ab zwei Banken möglich.' : 'Braucht mindestens zwei vollständig eingetragene Banken.'; return; }
+  const t = ch.target;
+  if (S.chain) el.innerHTML = ch.ex.map(e => 'Ab ' + mF(e.from) + ' fließen ' + eur(e.amt) + ' von ' + nm(e.j)).join(', ') + ' zusätzlich in ' + nm(t) + '. Ersparte Zinsen: <b style="color:#fff">' + eur(r2(C.base[t].I - C.s[t].I)) + '</b>, schuldenfrei ' + (C.base[t].payoff != null && C.s[t].payoff != null ? dur(C.base[t].payoff - C.s[t].payoff) + ' früher' : '') + '.';
+  else el.innerHTML = nm(ch.ex[0].j) + ' ist zuerst abbezahlt (' + mF(ch.ex[0].from - 1) + '). Danach würden ' + eur(ch.ex[0].amt) + ' pro Monat frei.';
+}
+function renderBankRes(){
+  const i = S.ui.bank, P = C.P[i], box = $('#bres'); if (!box) return;
+  const pc = P.orig > 0 && P.B >= 0 ? Math.max(0, Math.min(100, (P.orig - P.B) / P.orig * 100)) : null;
+  $('#bpc').textContent = pc != null ? fP.format(Math.round(pc * 10) / 10) + ' % getilgt' : '';
+  $('#bbar').style.width = (pc || 0) + '%';
+  const ss = $('#stsum'); if (ss) { const ys = stYearsList(P), tot = ys.reduce((a, y) => a + stFor(P, y), 0); ss.textContent = ys.length ? (tot > 0 ? eur0(tot) + ' bis ' + ys[ys.length-1] : 'keine geplant') : ''; }
+  if (!C.ok[i]) { box.innerHTML = P.err.map(e => '<p class="msg' + (/nie getilgt/.test(e) ? ' err' : '') + '">' + esc(e) + '</p>').join(''); return; }
+  const s = C.s[i], base = C.base[i], r0 = s.rows[0], need = needRate(P), ended = P.end <= P.stand, before = !s.never && s.payoff <= P.end;
+  const msgs = [];
+  if (P.orig > 0 && P.B > P.orig) msgs.push('<p class="msg">Die Restschuld ist höher als der Darlehensbetrag – bitte prüfen.</p>');
+  if (ended) msgs.push('<p class="msg">Das Vertragsende liegt nicht in der Zukunft – gerechnet wird mit dem Anschlusszins.</p>');
+  if (s.never) msgs.push('<p class="msg err">Nach Vertragsende reicht die Rate beim Anschlusszins nicht – der Kredit wird nicht getilgt.</p>');
+  const chainNote = S.chain && base.payoff !== s.payoff ? '<p class="s">ohne Umschichtung ' + (base.payoff != null ? mF(base.payoff) : 'nie') + '</p>' : '';
+  let needTxt = '';
+  if (need != null && !before) {
+    const d = r2(need - P.rate);
+    needTxt = '<div class="w"><p class="l">Rate für 0 € zum ' + mF(P.end) + '</p><p class="v">' + eur(need) + '</p><p class="s">' + (d > 0 ? eur(d) + ' mehr als jetzt' : 'deine Rate reicht') + ' · ' + (P.end - P.stand) + ' Raten, Sondertilgungen eingerechnet</p>' +
+      '<div style="margin-top:10px"><button class="btn red" data-act="useRate" data-v="' + need + '">Diese Rate übernehmen →</button></div></div>';
+  }
+  box.innerHTML = msgs.join('') + '<div class="res">' +
+    (ended ? '' : '<div class="w key"><p class="l">Restschuld zum Vertragsende ' + mF(P.end) + '</p><p class="v' + (s.balEnd <= 0.004 ? ' good' : '') + '">' + eur(s.balEnd) + '</p><p class="s">' + (before ? 'schon ' + mF(s.payoff) + ' abbezahlt' : 'noch ' + dur(P.end - P.stand) + ' bis dahin') + '</p></div>' +
+      '<div><p class="l">Zinsen bis Vertragsende</p><p class="v">' + eur(s.Iend) + '</p></div>' +
+      '<div><p class="l">Tilgung bis Vertragsende</p><p class="v">' + eur(s.tEnd) + '</p><p class="s">davon Sondertilg. ' + eur0(s.stEnd) + '</p></div>') +
+    '<div><p class="l">Schuldenfrei</p><p class="v">' + (s.never ? 'nie' : mF(s.payoff)) + '</p><p class="s">' + (s.never ? '' : 'in ' + dur(s.payoff - P.stand)) + '</p>' + chainNote + '</div>' +
+    '<div><p class="l">Zinsen bis schuldenfrei</p><p class="v">' + eur(s.never ? null : s.I) + '</p><p class="s">' + (before || P.follow === P.zins ? '' : 'nach Vertragsende ' + fP2.format(P.follow) + ' %') + '</p></div>' +
+    (r0 ? '<div class="w"><p class="l">Nächste Rate ' + mF(r0.m) + '</p><p class="s" style="font-size:.86rem;color:var(--fg)">' + eur(r0.i) + ' Zinsen + ' + eur(r0.pr) + ' Tilgung</p><p class="s">Tilgungssatz aktuell ' + fP2.format(r0.pr * 1200 / P.B) + ' %' + (P.orig > 0 ? ' · bisher getilgt ' + eur0(P.orig - P.B) : '') + '</p></div>' : '') +
+    needTxt + '</div>';
+}
+
+// ---------- Was wäre wenn: meine Kredite ----------
+function ctrl(key, label, min, max, step, val, attr){
+  return '<div class="ctrl"><div class="top"><label for="sl-' + key + '">' + label + '</label><output id="out-' + key + '"></output></div>' +
+    '<input type="range" id="sl-' + key + '" ' + attr + ' min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>';
+}
+function renderPlayCtrl(){
+  const k = S.ui.playBank, pl = S.play[k], P = prep(S.loans[k]);
+  $('#playtabs').innerHTML = tabsHtml(k, 'playBank');
+  const fz = pl.follow != null ? pl.follow : (isFinite(P.follow) ? P.follow : 0);
+  const rmin = -Math.min(500, Math.floor(((P.rate || 0) * 0.5) / 10) * 10);
+  $('#play-ctrl').innerHTML =
+    '<div class="chips"><button class="btn" data-act="chip" data-v="r100">+100 € Rate</button><button class="btn" data-act="chip" data-v="r250">+250 € Rate</button>' +
+      '<button class="btn" data-act="chip" data-v="l5">5.000 € einmalig</button><button class="btn" data-act="chip" data-v="l10">10.000 € einmalig</button>' +
+      '<button class="btn" data-act="chip" data-v="st">+2.000 € Sondertilg./Jahr</button><button class="btn" data-act="chip" data-v="f4">Anschlusszins 4 %</button>' +
+      '<button class="btn" data-act="chip" data-v="reset">Zurücksetzen</button></div>' +
+    ctrl('rate', 'Monatliche Rate', rmin, 2000, 10, pl.rate, 'data-play="rate"') +
+    ctrl('st', 'Zusätzliche Sondertilgung pro Jahr', 0, 20000, 250, pl.st, 'data-play="st"') +
+    ctrl('lump', 'Einmalzahlung', 0, 60000, 500, pl.lump, 'data-play="lump"') +
+    '<div class="field"><label for="play-lumpDate">Einmalzahlung im Monat</label><div class="inw"><input type="month" id="play-lumpDate" data-play="lumpDate" value="' + esc(pl.lumpDate) + '"></div></div>' +
+    ctrl('follow', 'Zins nach Vertragsende', 0, 8, 0.05, fz, 'data-play="follow"');
+  playOutputs();
+}
+function playOutputs(){
+  const k = S.ui.playBank, pl = S.play[k], P = prep(S.loans[k]);
+  const set = (id, t) => { const o = $('#out-' + id); if (o) o.textContent = t; };
+  set('rate', eur((P.rate || 0) + pl.rate) + (pl.rate ? ' (' + (pl.rate > 0 ? '+' : '−') + eur0(Math.abs(pl.rate)) + ')' : ''));
+  set('st', pl.st ? '+' + eur0(pl.st) : 'keine');
+  set('lump', pl.lump ? eur0(pl.lump) : 'keine');
+  set('follow', fP2.format(pl.follow != null ? pl.follow : P.follow) + ' %' + (pl.follow == null ? ' (wie eingestellt)' : ''));
+}
+function miniChart(P, a, b, colB){
+  const W = 340, H = 170, pl = 40, pr = 8, pt = 8, pb = 20, iw = W - pl - pr, ih = H - pt - pb;
+  const m0 = P.stand, m1 = Math.max(m0 + 12, a.first + a.rows.length, b.first + b.rows.length);
+  let maxY = P.B || 1; const st = [1, 2, 2.5, 5, 10].map(x => x * Math.pow(10, Math.floor(Math.log10(maxY / 4 || 1)))).find(x => x >= maxY / 4) || maxY / 4;
+  maxY = Math.ceil(maxY / st) * st;
+  const x = m => pl + (m - m0) / (m1 - m0) * iw, y = v => pt + ih - v / maxY * ih;
+  let o = '';
+  for (let v = 0; v <= maxY + 1e-6; v += st) o += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#3D434F"/><text x="' + (pl - 5) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + (v >= 1000 ? Math.round(v / 1000) + ' T€' : Math.round(v)) + '</text>';
+  const y0 = Math.floor(m0 / 12) + 1, y1 = Math.floor(m1 / 12), sp = Math.max(1, Math.ceil((y1 - y0 + 1) / 5));
+  for (let yr = y0; yr <= y1; yr += sp) o += '<text x="' + x(yr * 12) + '" y="' + (H - 5) + '" text-anchor="middle">' + yr + '</text>';
+  if (P.end > m0 && P.end < m1) o += '<line x1="' + x(P.end) + '" x2="' + x(P.end) + '" y1="' + pt + '" y2="' + (pt + ih) + '" stroke="#A5ABB7" stroke-dasharray="3 3"/><text x="' + (x(P.end) + 4) + '" y="' + (pt + 10) + '">Vertragsende</text>';
+  const path = s => { let d = ''; for (let m = m0; m <= m1; m++) d += (m === m0 ? 'M' : 'L') + x(m).toFixed(1) + ' ' + y(balAt(s, P, m)).toFixed(1); return d; };
+  o += '<path d="' + path(a) + '" fill="none" stroke="#A5ABB7" stroke-width="2" stroke-dasharray="5 4"/>';
+  o += '<path d="' + path(b) + '" fill="none" stroke="' + colB + '" stroke-width="3" stroke-linejoin="round"/>';
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Restschuld: bisheriger Plan und Was-wäre-wenn">' + o + '</svg>';
+}
+const sg = (d, f) => (d > 0 ? '+' : '−') + f(Math.abs(d));
+function cmpRow(l, va, vb, d, fmt, lowerBetter){
+  const cls = d == null || Math.abs(d) < 0.5 || lowerBetter == null ? '' : ((lowerBetter ? d < 0 : d > 0) ? 'better' : 'worse');
+  return '<tr><td>' + l + '</td><td>' + va + '</td><td>' + vb + '</td><td class="' + cls + '">' + (d == null || Math.abs(d) < 0.5 ? '–' : fmt(d)) + '</td></tr>';
+}
+function renderPlayRes(){
+  const box = $('#play-res'), k = S.ui.playBank;
+  if (!C.ok[k]) { box.innerHTML = '<p class="msg">Bitte zuerst in der Übersicht die Daten für ' + nm(k) + ' vervollständigen.</p>'; return; }
+  const pl = S.play[k], p0 = C.P[k];
+  const p1 = Object.assign({}, p0, { rate: p0.rate + pl.rate, follow: pl.follow != null ? pl.follow : p0.follow });
+  if (p1.rate <= r2(p1.B * p1.zins / 1200)) { box.innerHTML = '<p class="msg err">Mit dieser Rate werden nicht einmal die Zinsen gedeckt.</p>'; return; }
+  const lm = pm(pl.lumpDate);
+  const a = sim(p0), b = sim(p1, { stExtra: pl.st, lumpM: isFinite(lm) && pl.lump > 0 ? lm : null, lumpAmt: pl.lump });
+  const changed = pl.rate || pl.st || pl.lump || pl.follow != null;
+  const dI = (!a.never && !b.never) ? r2(a.I - b.I) : null, dM = (a.payoff != null && b.payoff != null) ? a.payoff - b.payoff : null;
+  let head;
+  if (!changed) head = '<p class="vb">Dein Plan wie eingegeben</p><p>Verschieb einen Regler oder tipp oben auf einen Vorschlag.</p>';
+  else if (b.never) head = '<p class="vb">So wird der Kredit nicht getilgt</p>';
+  else {
+    const parts = [];
+    if (dI != null) parts.push(dI >= 0 ? '<span class="red-t">' + eur0(dI) + '</span> Zinsen gespart' : eur0(-dI) + ' mehr Zinsen');
+    if (dM) parts.push(dM > 0 ? dur(dM) + ' früher schuldenfrei' : dur(-dM) + ' später schuldenfrei');
+    head = '<p class="vb">' + (parts.join('<br>') || 'Kaum Unterschied') + '</p><p>Schuldenfrei <b>' + mF(b.payoff) + '</b> statt ' + (a.payoff != null ? mF(a.payoff) : 'nie') + '</p>';
+  }
+  const endTxt = p0.end > p0.stand, col = bc(k)[0] === '#F2F3F5' ? '#FFFFFF' : bc(k)[0];
+  box.innerHTML = '<div class="verdict">' + head + '</div>' +
+    '<div class="card"><div class="legend"><span style="--lc:#A5ABB7">bisheriger Plan</span><span style="--lc:' + col + '">was wäre wenn</span></div>' + miniChart(p0, a, b, col) +
+    '<div class="scroll cmp"><table><thead><tr><th></th><th>Bisher</th><th>Neu</th><th>Differenz</th></tr></thead><tbody>' +
+    cmpRow('Monatliche Rate', eur0(p0.rate), eur0(p1.rate), r2(p1.rate - p0.rate), d => sg(d, eur0), null) +
+    (endTxt ? cmpRow('Restschuld ' + mF(p0.end), eur0(a.balEnd), eur0(b.balEnd), r2(b.balEnd - a.balEnd), d => sg(d, eur0), true) : '') +
+    (endTxt ? cmpRow('Zinsen bis Vertragsende', eur0(a.Iend), eur0(b.Iend), r2(b.Iend - a.Iend), d => sg(d, eur0), true) : '') +
+    cmpRow('Schuldenfrei', a.never ? 'nie' : mF(a.payoff), b.never ? 'nie' : mF(b.payoff), dM == null ? null : -dM, d => sg(d, dur), true) +
+    cmpRow('Zinsen bis schuldenfrei', a.never ? '–' : eur0(a.I), b.never ? '–' : eur0(b.I), dI == null ? null : -dI, d => sg(d, eur0), true) +
+    '</tbody></table></div>' +
+    (pl.rate || pl.st || pl.follow != null ? '<div><button class="btn red" data-act="playApply">In die Übersicht übernehmen →</button><p class="hint" style="margin-top:6px">Übernimmt Rate, Sondertilgung und Zins. Eine Einmalzahlung trägst du bei Bedarf als Sondertilgung für das Jahr ein.</p></div>' : '') +
+    '</div>';
+}
+
+// ---------- God Mode ----------
+function godP(){
+  const g = S.god, A = pn(g.amount), z = pn(g.zins), years = Math.max(1, +g.years || 10);
+  const rate = g.master === 'tilg' ? r2(A * (z + pn(g.tilg)) / 1200) : pn(g.rate);
+  const tilg = g.master === 'tilg' ? pn(g.tilg) : (A > 0 ? rate * 1200 / A - z : NaN);
+  return { orig:A, B:A, stand:NOW, zins:z, rate, tilg, end:NOW + years * 12, years, follow: isFinite(pn(g.follow)) ? pn(g.follow) : z,
+    stAmount:Math.max(0, pn(g.st) || 0), stMonth:+g.stMonth || 12, stYears:{} };
+}
+function renderGodCtrl(){
+  const g = S.god, P = godP();
+  $('#god-ctrl').innerHTML =
+    '<div class="grid2">' + fld('g-amount', 'Darlehensbetrag', g.amount, 'money', '', false, 'data-g="amount"') + fld('g-zins', 'Sollzins p. a.', g.zins, 'pct', '', false, 'data-g="zins"') + '</div>' +
+    ctrl('gamount', 'Betrag', 50000, 1500000, 5000, isFinite(P.orig) ? P.orig : 500000, 'data-gs="amount"') +
+    ctrl('gzins', 'Sollzins', 0.5, 8, 0.05, isFinite(P.zins) ? P.zins : 3, 'data-gs="zins"') +
+    ctrl('gtilg', 'Anfängliche Tilgung', 1, 10, 0.1, isFinite(P.tilg) ? Math.min(10, Math.max(1, P.tilg)) : 2, 'data-gs="tilg"') +
+    '<div class="grid2">' + fld('g-rate', 'Oder Monatsrate direkt', g.master === 'rate' ? g.rate : P.rate, 'money', '', false, 'data-g="rate"') +
+      '<div class="field"><label for="f-g-years">Zinsbindung</label><select id="f-g-years" data-g="years">' + [5, 10, 15, 20, 25, 30].map(y => '<option value="' + y + '"' + (+g.years === y ? ' selected' : '') + '>' + y + ' Jahre</option>').join('') + '</select></div></div>' +
+    ctrl('gst', 'Sondertilgung pro Jahr', 0, 50000, 500, P.stAmount, 'data-gs="st"') +
+    '<details class="fold"><summary>Mehr Einstellungen</summary><div class="foldbody"><div class="grid2">' +
+      fld('g-follow', 'Zins nach Zinsbindung', g.follow, 'pct', 'wie oben', false, 'data-g="follow"') +
+      '<div class="field"><label for="f-g-stMonth">Sondertilgung im</label>' + monthSel('f-g-stMonth', g.stMonth, 'data-g="stMonth"') + '</div></div></div></details>';
+  godOutputs();
+}
+function godOutputs(){
+  const P = godP(), set = (id, t) => { const o = $('#out-' + id); if (o) o.textContent = t; };
+  set('gamount', eur0(P.orig)); set('gzins', fP2.format(P.zins) + ' %'); set('gtilg', isFinite(P.tilg) ? fP2.format(P.tilg) + ' %' : '–'); set('gst', P.stAmount ? eur0(P.stAmount) : 'keine');
+}
+function syncGodFields(){
+  const g = S.god, P = godP();
+  const put = (id, v, money) => { const el = $('#' + id); if (el && document.activeElement !== el) el.value = fmtIn(v, money); };
+  put('f-g-amount', g.amount, true); put('f-g-zins', g.zins, false);
+  if (g.master === 'tilg') put('f-g-rate', P.rate, true);
+  const sl = (id, v) => { const el = $('#sl-' + id); if (el && document.activeElement !== el && isFinite(v)) el.value = v; };
+  sl('gamount', P.orig); sl('gzins', P.zins); sl('gtilg', P.tilg); sl('gst', P.stAmount);
+  godOutputs();
+}
+function renderGodRes(){
+  const box = $('#god-res'), P = godP();
+  if (!(P.orig > 0) || !(P.zins >= 0) || !(P.rate > 0)) { box.innerHTML = '<p class="msg">Bitte Betrag, Zins und Tilgung bzw. Rate angeben.</p>'; return; }
+  const i0 = r2(P.B * P.zins / 1200);
+  if (P.rate <= i0) { box.innerHTML = '<p class="msg err">Die Rate deckt nicht einmal die Zinsen von ' + eur(i0) + ' im Monat.</p>'; return; }
+  const s = sim(P), r0 = s.rows[0], need = needRate(P);
+  const yearsTotal = s.payoff != null ? s.payoff - P.stand : null;
+  const vars = [1, 1.5, 2, 3, 4, 5].map(t => { const rate = r2(P.orig * (P.zins + t) / 1200), q = Object.assign({}, P, { rate }), x = sim(q); return { t, rate, x }; });
+  const wish = pn(S.god.wish);
+  const maxLoan = wish > 0 && isFinite(P.tilg) && P.zins + P.tilg > 0 ? wish * 1200 / (P.zins + P.tilg) : null;
+  box.innerHTML =
+    '<div class="verdict"><p style="font-weight:600">Monatliche Rate</p><p class="vb" style="font-size:2.6rem">' + eur(P.rate) + '</p>' +
+      '<p>Erste Rate ' + mF(r0.m) + ': <b>' + eur(r0.i) + '</b> Zinsen + <b>' + eur(r0.pr) + '</b> Tilgung · Tilgung ' + fP2.format(P.tilg) + ' %' + (P.stAmount ? ' · dazu ' + eur0(P.stAmount) + ' Sondertilgung pro Jahr' : '') + '</p></div>' +
+    '<div class="res">' +
+      '<div class="w key"><p class="l">Restschuld nach ' + P.years + ' Jahren (' + mF(P.end) + ')</p><p class="v' + (s.balEnd <= 0.004 ? ' good' : '') + '">' + eur(s.balEnd) + '</p><p class="s">' + (s.balEnd > 0.004 ? 'muss dann zum neuen Zins weiterfinanziert werden' : 'bis dahin komplett abbezahlt') + '</p></div>' +
+      '<div><p class="l">Schuldenfrei</p><p class="v">' + (s.never ? 'nie' : mF(s.payoff)) + '</p><p class="s">' + (yearsTotal != null ? 'nach ' + dur(yearsTotal) : '') + '</p></div>' +
+      '<div><p class="l">Zinsen in der Zinsbindung</p><p class="v">' + eur0(s.Iend) + '</p></div>' +
+      '<div><p class="l">Zinsen gesamt</p><p class="v">' + eur0(s.never ? null : s.I) + '</p><p class="s">' + (P.follow !== P.zins ? 'ab ' + mF(P.end + 1) + ' mit ' + fP2.format(P.follow) + ' %' : 'gleicher Zins durchgehend') + '</p></div>' +
+      '<div><p class="l">Summe aller Zahlungen</p><p class="v">' + eur0(s.never ? null : P.orig + s.I) + '</p></div>' +
+      (need != null && s.balEnd > 0.004 ? '<div class="w"><p class="l">Für 0 € Restschuld nach ' + P.years + ' Jahren (Volltilgung)</p><p class="v">' + eur(need) + ' im Monat</p><p class="s">' + eur(r2(need - P.rate)) + ' mehr als die gewählte Rate</p><div style="margin-top:10px"><button class="btn red" data-act="godRate" data-v="' + need + '">Diese Rate nehmen →</button></div></div>' : '') +
+    '</div>' +
+    '<div class="card"><h3>Tilgung im Vergleich</h3><p class="hint">Gleicher Betrag und Zins – tipp auf eine Zeile, um sie zu übernehmen.</p>' +
+      '<div class="scroll vars"><table><thead><tr><th>Tilgung</th><th>Rate</th><th>Rest nach ' + P.years + ' J.</th><th>Schuldenfrei</th><th>Zinsen gesamt</th></tr></thead><tbody>' +
+      vars.map(v => '<tr data-act="godTilg" data-v="' + v.t + '"' + (Math.abs(v.t - P.tilg) < 0.01 ? ' class="on"' : '') + '><td>' + fP.format(v.t) + ' %</td><td>' + eur0(v.rate) + '</td><td>' + eur0(v.x.balEnd) + '</td><td>' + (v.x.never ? 'nie' : mF(v.x.payoff)) + '</td><td>' + eur0(v.x.never ? null : v.x.I) + '</td></tr>').join('') +
+      '</tbody></table></div></div>' +
+    '<div class="card"><h3>Rückwärts: Was kann ich mir leisten?</h3>' +
+      '<div class="field"><label for="f-g-wish">Diese Rate kann ich zahlen</label><div class="inw"><input type="text" inputmode="decimal" autocomplete="off" id="f-g-wish" data-g="wish" data-num="money" placeholder="z. B. 1.800" value="' + esc(fmtIn(S.god.wish, true)) + '"><span class="u">€</span></div></div>' +
+      '<p class="sub" id="god-wish">' + (maxLoan ? 'Bei ' + fP2.format(P.zins) + ' % Zins und ' + fP2.format(P.tilg) + ' % Tilgung reicht das für etwa <b style="color:#fff">' + eur0(maxLoan) + '</b> Darlehen.' : 'Trag eine Monatsrate ein, dann siehst du, welcher Kreditbetrag damit möglich ist.') + '</p></div>' +
+    '<div class="plan">' + planToggle('planGod', 'Tilgungsplan fiktiver Kredit', 'Jahr für Jahr bis schuldenfrei') + (S.ui.planGod ? planOne(P, s, '#E8112F', P.end) : '') + '</div>' +
+    '<p class="small">Fiktive Rechnung, nicht gespeichert in der Übersicht.</p>';
+}
+
+// ---------- Empfehlung ----------
+function advise(k, P0){
+  const A = S.adv, L = S.loans[k];
+  const fz = isFinite(pn(L.follow)) ? P0.follow : (isFinite(pn(A.follow)) ? pn(A.follow) : P0.zins);
+  const P = Object.assign({}, P0, { follow: fz }), n = P.end - P.stand, base = sim(P);
+  const out = { P, fz, n, base };
+  if (n < 1) { out.state = 'ended'; return out; }
+  const R = base.balEnd; out.R = R;
+  if (R <= 0.004) { out.state = 'done'; return out; }
+  const sr = isFinite(pn(A.saveRate)) ? Math.max(0, pn(A.saveRate)) : 0, bud = pn(A.budget) > 0 ? pn(A.budget) : null;
+  out.sr = sr; out.bud = bud;
+  const opts = [], q = sr / 1200;
+  const need = needRate(P);
+  if (need != null) { const s1 = sim(P, { pay:need }); opts.push({ key:'rate', title:'Rate erhöhen', monthly:r2(need - P.rate), newRate:need, cost:s1.I, free:s1.payoff,
+    text:'Rate ab ' + mF(P.stand + 1) + ' auf ' + eur(need) + ' anheben (Tilgungssatzwechsel bei der Bank anfragen). Zum ' + mF(P.end) + ' ist alles bezahlt.' }); }
+  const save = q > 0 ? R * q / (Math.pow(1 + q, n) - 1) : R / n, earned = r2(R - n * save);
+  opts.push({ key:'save', title:'Monatlich zurücklegen, am Ende ablösen', monthly:r2(save), cost:r2(base.Iend - earned), free:P.end,
+    text:eur(save) + ' pro Monat aufs Tagesgeld (' + fP2.format(sr) + ' %), zum ' + mF(P.end) + ' die Restschuld von ' + eur0(R) + ' auf einmal zurückzahlen.' + (earned > 0 ? ' Bringt ca. ' + eur0(earned) + ' Sparzinsen.' : '') + ' Das Geld bleibt bis dahin verfügbar.' });
+  const ys = stYearsList(P);
+  if (ys.length) {
+    const endB = X => sim(P, { stExtra:X, months:n }).B;
+    let lo = 0, hi = R * 1.05 + 1000;
+    for (let it = 0; it < 50; it++) { const mid = (lo + hi) / 2; if (endB(mid) > 0.004) lo = mid; else hi = mid; }
+    const X = Math.ceil(hi / 10) * 10, s3 = sim(P, { stExtra:X });
+    opts.push({ key:'st', title:'Mehr Sondertilgung pro Jahr', yearly:X, monthly:r2(X / 12), cost:s3.I, free:s3.payoff,
+      text:ys.length + '× je ' + eur0(X) + ' zusätzlich im ' + MON[P.stMonth - 1] + ' (z. B. aus Bonus oder Steuererstattung). Vertragliches Sondertilgungsrecht prüfen.' });
+  }
+  opts.push({ key:'follow', title:'Rest weiterfinanzieren', monthly:0, cost:base.I, free:base.payoff, never:base.never,
+    text:eur0(R) + ' zum Anschlusszins von ' + fP2.format(fz) + ' % weiterfinanzieren, Rate bleibt bei ' + eur(P.rate) + '. ' + (base.never ? 'Damit wird der Rest nicht getilgt – die Rate müsste höher sein.' : 'Schuldenfrei ' + mF(base.payoff) + '.') });
+  opts.forEach(o => { o.saved = base.never ? null : r2(base.I - o.cost); o.ok = o.key === 'follow' || bud == null || o.monthly <= bud + 0.5; });
+  const cands = opts.filter(o => o.key !== 'follow' && o.ok);
+  out.best = cands.length ? cands.reduce((a, b) => (b.cost < a.cost - 1 ? b : a)) : null;
+  if (!out.best && bud != null) {
+    const sp = sim(P, { pay:r2(P.rate + bud) });
+    const pr = { mode:'rate', bud, newRate:r2(P.rate + bud), R2:sp.balEnd, cost:sp.I };
+    const fv = r2(q > 0 ? bud * (Math.pow(1 + q, n) - 1) / q : bud * n), ss = sim(P, { lumpM:P.end, lumpAmt:fv, payAfter:r2(P.rate + bud) });
+    const ps = { mode:'save', bud, fv, R2:ss.balEnd, cost:r2(ss.I - (fv - bud * n)) };
+    const pick = ps.cost < pr.cost - 1 ? ps : pr;
+    pick.saved = base.never ? null : r2(base.I - pick.cost);
+    out.partial = pick;
+  }
+  out.opts = opts; out.state = 'open';
+  return out;
+}
+function renderAdvice(){
+  const box = $('#adv-res');
+  [['adv-budget','budget',true],['adv-save','saveRate',false],['adv-follow','follow',false]].forEach(([id, k, m]) => { const el = $('#' + id); if (el && document.activeElement !== el) el.value = S.adv[k] == null ? '' : fmtIn(S.adv[k], m); });
+  box.innerHTML = S.loans.map((L, k) => {
+    const c = bc(k), P0 = C.P[k];
+    const head = '<div class="bankhead" style="--c:' + c[0] + '"><h2>' + nm(k) + '</h2><span class="pc">' + (C.ok[k] ? 'Vertragsende ' + mF(P0.end) : '') + '</span></div>';
+    if (!C.ok[k]) return '<section style="display:flex;flex-direction:column;gap:10px">' + head + '<p class="msg">Bitte in der Übersicht vervollständigen.</p></section>';
+    const r = advise(k, P0);
+    let body = '';
+    if (r.state === 'ended') body = '<p class="msg">Das Vertragsende ist erreicht – jetzt zählt das Angebot für die Anschlussfinanzierung. Vergleiche mehrere Banken.</p>';
+    else if (r.state === 'done') body = '<div class="verdict"><p class="vb">Alles im Plan</p><p>Mit deiner Rate' + (r.base.stEnd > 0 ? ' und den Sondertilgungen' : '') + ' ist der Kredit <b>' + mF(r.base.payoff) + '</b> abbezahlt – vor dem Vertragsende. Nichts zu tun.</p></div>';
+    else {
+      const reasons = [];
+      if (r.fz > r.P.zins + 0.05) reasons.push('Der Anschlusszins (Annahme ' + fP2.format(r.fz) + ' %) liegt über deinem jetzigen Zins von ' + fP2.format(r.P.zins) + ' % – was am Ende offen bleibt, wird teurer.');
+      if (r.P.zins > r.sr) reasons.push('Dein Kreditzins (' + fP2.format(r.P.zins) + ' %) ist höher als der Sparzins (' + fP2.format(r.sr) + ' %): Jeder Euro in die Tilgung bringt mehr als auf dem Konto.');
+      else reasons.push('Dein Sparzins (' + fP2.format(r.sr) + ' %) ist höher als der Kreditzins (' + fP2.format(r.P.zins) + ' %): Zurücklegen und am Ende ablösen ist günstiger, und du bleibst flexibel.');
+      if (r.R < 50000) reasons.push('Bei kleinen Restschulden wie ' + eur0(r.R) + ' sind Anschlusskredite oft teurer, manche Banken haben Mindestbeträge – das spricht dafür, den Rest bis ' + mF(r.P.end) + ' wegzubekommen.');
+      else reasons.push('Für einen größeren Rest lohnt ein Zinsvergleich: Ein Forward-Darlehen sichert den Anschlusszins schon Jahre vorher.');
+      let verdict;
+      if (r.best) {
+        const b = r.best;
+        verdict = '<p style="font-weight:700;color:var(--red)">Unsere Empfehlung</p><p class="vb">' + b.title + (b.key === 'st' ? ': ' + eur0(b.yearly) + ' pro Jahr' : b.key === 'save' ? ': ' + eur(b.monthly) + ' im Monat' : ': ' + eur(b.monthly) + ' mehr pro Monat') + '</p>' +
+          '<p>Damit sind zum ' + mF(r.P.end) + ' statt <b>' + eur0(r.R) + '</b> null Euro offen' + (b.saved != null && b.saved > 0 ? ' und du sparst etwa <b>' + eur0(b.saved) + '</b> Zinsen gegenüber dem Weiterfinanzieren' : '') + '.</p>';
+      } else if (r.partial) {
+        const t = r.partial;
+        verdict = '<p style="font-weight:700;color:var(--red)">Unsere Empfehlung</p><p class="vb">' + (t.mode === 'save' ? eur0(t.bud) + ' im Monat zurücklegen, Rest weiterfinanzieren' : 'Rate um ' + eur0(t.bud) + ' erhöhen, Rest weiterfinanzieren') + '</p>' +
+          '<p>Dein Budget reicht nicht ganz für 0 € zum ' + mF(r.P.end) + '. ' + (t.mode === 'save' ? 'Bis dahin hast du ca. ' + eur0(t.fv) + ' angespart und zahlst sie auf einmal ein. Dann' : 'Mit ' + eur(t.newRate) + ' Rate') + ' bleiben <b>' + eur0(t.R2) + '</b> statt ' + eur0(r.R) + ' offen' + (t.saved != null && t.saved > 0 ? ', das spart etwa <b>' + eur0(t.saved) + '</b> Zinsen' : '') + '. Für den Rest Angebote zur Anschlussfinanzierung einholen.</p>';
+      } else verdict = '<p class="vb">Kein Weg passt</p>';
+      const opts = r.opts.map(o => {
+        const isBest = r.best && o.key === r.best.key;
+        const tag = isBest ? '<span class="pill">Empfohlen</span>' : (!o.ok ? '<span class="pill g">über Budget</span>' : (o.key === 'follow' ? '<span class="pill g">Ist-Zustand</span>' : ''));
+        return '<div class="opt' + (isBest ? ' best' : '') + (!o.ok ? ' no' : '') + '"><div class="h"><b>' + o.title + '</b>' + tag + '</div>' +
+          '<div class="k"><div><p class="l">' + (o.key === 'st' ? 'pro Jahr' : 'mehr pro Monat') + '</p><p class="v">' + (o.key === 'st' ? eur0(o.yearly) : (o.monthly ? eur0(o.monthly) : '0 €')) + '</p></div>' +
+          '<div><p class="l">Zinsen gesamt</p><p class="v">' + (o.never ? '–' : eur0(o.cost)) + '</p></div><div><p class="l">schuldenfrei</p><p class="v">' + (o.never ? 'nie' : mF(o.free)) + '</p></div></div>' +
+          '<p>' + o.text + (o.saved != null && o.saved > 0 && o.key !== 'follow' ? ' Ersparnis ggü. Weiterfinanzieren: <b style="color:#fff">' + eur0(o.saved) + '</b>.' : '') + '</p>' +
+          (o.key === 'rate' ? '<div><button class="btn" data-act="advUse" data-i="' + k + '" data-v="' + o.newRate + '">Diese Rate übernehmen →</button></div>' : '') + '</div>';
+      }).join('');
+      body = '<div class="verdict">' + verdict + '<ul>' + reasons.map(t => '<li>' + t + '</li>').join('') + '</ul></div><h3>Alle Wege im Vergleich</h3><div class="opts">' + opts + '</div>';
+    }
+    return '<section style="display:flex;flex-direction:column;gap:12px">' + head + body + '</section>';
+  }).join('');
+}
+
+// ---------- Einstellungen ----------
+let pendingDel = null;
+function renderSettings(){
+  $('#banklist').innerHTML = S.loans.map((L, i) => '<div class="bankrow" style="--c:' + bc(i)[0] + '"><i></i><b>' + nm(i) + '</b>' +
+    (S.loans.length > 1 ? '<button class="btn" data-act="delBank" data-v="' + i + '">' + (pendingDel === i ? 'Wirklich löschen?' : 'Entfernen') + '</button>' : '<span class="small">mindestens eine</span>') + '</div>').join('');
+}
+
+// ---------- Ablauf ----------
+function showView(){
+  ['data','play','advice','settings'].forEach(v => { $('#v-' + v).hidden = S.ui.view !== v; });
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.ui.view)));
+  $('#godon').checked = !!S.god.on;
+  $('#play-god').hidden = !S.god.on; $('#play-mine').hidden = !!S.god.on;
+}
+function syncRateField(){
+  const el = $('#f-rate');
+  if (el && document.activeElement !== el) el.value = fmtIn(S.loans[S.ui.bank].rate, true);
+}
 let raf = 0;
 function update(){
-  const P = S.loans.map(prep);
-  const ok = P.map(p => !p.err.length);
-  let s = P.map((p, i) => ok[i] ? sim(p) : null);
-  const base = s.slice();
-  let chainTxt = '';
-  const nm = j => esc(S.loans[j].name || ('Kredit ' + (j+1)));
-  if (ok[0] && ok[1] && !s[0].never && !s[1].never) {
-    const f = s[0].payoff <= s[1].payoff ? 0 : 1, o = 1 - f;
-    if (S.chain) {
-      s[o] = sim(P[o], { extraFrom: s[f].payoff + 1, extraAmt: P[f].rate });
-      chainTxt = 'Ab ' + mF(s[f].payoff + 1) + ' fließen ' + eur(P[f].rate) + ' pro Monat zusätzlich in ' + nm(o) + '. Ersparte Zinsen: <b>' + eur(r2(base[o].I - s[o].I)) + '</b>.';
-    } else chainTxt = nm(f) + ' ist zuerst abbezahlt (' + mF(s[f].payoff) + '). Danach würden ' + eur(P[f].rate) + ' pro Monat frei.';
-  }
-  $('#chain-info').innerHTML = chainTxt;
-  P.forEach((p, i) => {
-    const pg = $('#pg' + i), pt = $('#pt' + i);
-    const pc = p.orig > 0 && p.B >= 0 ? Math.max(0, Math.min(100, (p.orig - p.B) / p.orig * 100)) : null;
-    if (pg) pg.style.width = (pc || 0) + '%';
-    if (pt) pt.textContent = pc != null ? fP.format(Math.round(pc * 10) / 10) + ' % getilgt' : '';
-  });
-  P.forEach((p, i) => {
-    const el = $('#stsum' + i); if (!el) return;
-    const ys = stYearsList(p), tot = ys.reduce((a, y) => a + stFor(p, y), 0);
-    el.textContent = ys.length ? (tot > 0 ? eur0(tot) + ' bis ' + ys[ys.length - 1] : 'keine geplant') : '';
-  });
-  renderPlayRes(P, ok); renderAdvice(P, ok);
-  P.forEach((p, i) => { if (ok[i]) renderResult(i, p, s[i], S.chain ? base[i] : null); else renderResult(i, p); });
-  const h = $('#hero');
-  if (!ok[0] || !ok[1]) { h.innerHTML = '<p class="eyebrow">Komplett schuldenfrei am</p><p class="big">–</p><p class="hsub">Bitte die Eingaben vervollständigen.</p>'; save(); return; }
-  const never = s.some(x => x.never), end = never ? null : Math.max(s[0].payoff, s[1].payoff);
-  const startM = Math.min(P[0].stand, P[1].stand);
-  h.innerHTML = '<div><p class="eyebrow">Komplett schuldenfrei am</p><p class="big">' + (never ? 'nie' : mF(end)) + '</p>' +
-    '<p class="hsub">' + (never ? 'Mit den aktuellen Raten wird nicht alles getilgt.' : 'in ' + dur(end - startM) + (S.chain ? ' · mit Umschichtung' : '')) + '</p></div>' +
-    (function(){
-      const O = (P[0].orig || 0) + (P[1].orig || 0);
-      if (!(O > 0)) return '';
-      const t0 = Math.max(0, (P[0].orig || 0) - P[0].B), t1 = Math.max(0, (P[1].orig || 0) - P[1].B);
-      const pc = Math.min(100, (t0 + t1) / O * 100);
-      return '<div class="hprog"><div class="lbl"><span>Schon getilgt: <b>' + eur0(t0 + t1) + '</b></span><b>' + fP.format(Math.round(pc * 10) / 10) + ' %</b></div>' +
-        '<div class="bar" role="img" aria-label="' + fP.format(Math.round(pc)) + ' Prozent getilgt"><i style="width:' + (t0 / O * 100) + '%;background:var(--c1)"></i><i style="width:' + (t1 / O * 100) + '%;background:var(--c2)"></i></div>' +
-        '<div class="lbl"><span>von ' + eur0(O) + ' Darlehen</span><span>noch ' + eur0(P[0].B + P[1].B) + '</span></div></div>';
-    })() +
-    '<div class="hstats">' +
-    '<div><p class="eyebrow">Restschuld heute</p><p class="v">' + eur0(P[0].B + P[1].B) + '</p></div>' +
-    '<div><p class="eyebrow">Rate pro Monat</p><p class="v">' + eur(P[0].rate + P[1].rate) + '</p><p class="s">beide zusammen</p></div>' +
-    '<div><p class="eyebrow">Zinsen bis schuldenfrei</p><p class="v">' + eur0(never ? null : s[0].I + s[1].I) + '</p></div>' +
-    '<div><p class="eyebrow">Sondertilgungen</p><p class="v">' + eur0(s[0].stSum + s[1].stSum) + '</p><p class="s">' + (S.chain ? 'inkl. Umschichtung' : 'gesamt geplant') + '</p></div>' +
-    '</div>' +
-    '<div class="ends"><p class="eyebrow">Restschuld zum Vertragsende</p>' + P.map((p, i) =>
-      '<div class="endrow" style="--c:var(--c' + (i+1) + ')"><span class="dot"></span><span>' + nm(i) + ' · ' + mF(p.end) + '</span><span class="amt">' + (p.end <= p.stand ? 'abgelaufen' : eur(s[i].balEnd)) + '</span></div>').join('') + '</div>';
+  C = compute();
+  renderHero(); renderChain(); renderPlanAll(); renderBankRes(); renderPlanBank();
+  renderPlayRes(); renderGodRes(); renderAdvice();
   save();
 }
 const recalc = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
+function renderAll(){ ensure(); renderBank(); renderPlayCtrl(); renderGodCtrl(); renderSettings(); showView(); update(); }
 
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.dataset.play) { playInput(el); return; }
-  if (el.dataset.adv) { const v = el.value.trim() === '' ? null : pn(el.value); const f = el.closest('.field'); const bad = v != null && !isFinite(v); if (f) f.classList.toggle('invalid', bad); if (!bad) { S.adv[el.dataset.adv] = v; recalc(); } return; }
-  if (el.dataset.i == null) return;
-  const i = +el.dataset.i, L = S.loans[i];
-  const v = el.dataset.num ? (el.value.trim() === '' ? null : pn(el.value)) : el.value;
-  const f = el.closest('.field');
-  const bad = el.value.trim() !== '' && (el.dataset.num ? !isFinite(pn(el.value)) : el.type === 'month' ? !isFinite(pm(el.value)) : false);
-  if (f) f.classList.toggle('invalid', bad);
-  if (el.dataset.y) {
-    if (bad) return;
-    L.stYears[el.dataset.y] = v == null ? 0 : v;
-    if (f) { f.classList.add('custom'); }
-  } else {
-    const k = el.dataset.k;
-    if (el.dataset.num && bad) return;
-    L[k] = k === 'stMonth' ? +el.value : v;
-    if (k === 'name') $('#n' + i).textContent = el.value || ('Kredit ' + (i + 1));
-    if (k === 'stAmount') { // Standard in nicht angepassten Jahren mitziehen
-      document.querySelectorAll('#years' + i + ' input[data-y]').forEach(x => { if (L.stYears[x.dataset.y] == null && document.activeElement !== x) x.value = fmtIn(v || 0, true, true); });
-    }
+  const numVal = () => el.value.trim() === '' ? null : pn(el.value);
+  const bad = el.dataset.num && el.value.trim() !== '' && !isFinite(pn(el.value));
+  const f = el.closest('.field'); if (f) f.classList.toggle('bad', !!bad);
+  if (el.dataset.play) { const pl = S.play[S.ui.playBank]; if (el.dataset.play === 'lumpDate') pl.lumpDate = el.value; else pl[el.dataset.play] = +el.value; playOutputs(); recalc(); return; }
+  if (el.dataset.adv) { if (!bad) { S.adv[el.dataset.adv] = numVal(); recalc(); } return; }
+  if (el.dataset.gs) { const k = el.dataset.gs, v = +el.value; if (k === 'tilg') { S.god.master = 'tilg'; S.god.tilg = v; } else S.god[k] = v; syncGodFields(); recalc(); return; }
+  if (el.dataset.g) {
+    const k = el.dataset.g; if (bad) return;
+    if (k === 'years' || k === 'stMonth') S.god[k] = +el.value;
+    else { S.god[k] = numVal(); if (k === 'rate') S.god.master = 'rate'; }
+    syncGodFields(); recalc(); return;
   }
-  recalc();
+  if (el.dataset.y) { if (bad) return; S.loans[S.ui.bank].stYears[el.dataset.y] = numVal() == null ? 0 : numVal(); if (f) f.classList.add('own'); recalc(); return; }
+  if (el.dataset.k) {
+    const L = S.loans[S.ui.bank], k = el.dataset.k;
+    if (bad) return;
+    if (el.type === 'month') f && f.classList.toggle('bad', !!el.value && !isFinite(pm(el.value)));
+    L[k] = k === 'stMonth' ? +el.value : (el.dataset.num ? numVal() : el.value);
+    if (k === 'name') { $('#bname').textContent = el.value || ('Bank ' + (S.ui.bank + 1)); document.querySelectorAll('#banktabs button')[S.ui.bank].lastChild.textContent = el.value || ('Bank ' + (S.ui.bank + 1)); }
+    if (k === 'stAmount') document.querySelectorAll('#years input[data-y]').forEach(x => { if (L.stYears[x.dataset.y] == null) x.value = fmtIn(L.stAmount || 0, true, true); });
+    recalc();
+  }
 });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'chain') { S.chain = el.checked; recalc(); return; }
+  if (el.id === 'godon') { S.god.on = el.checked; showView(); save(); return; }
   if (el.dataset && el.dataset.num) { const v = pn(el.value); if (isFinite(v)) el.value = fmtIn(v, el.dataset.num === 'money', el.dataset.blank === '1'); }
-  if (el.dataset && el.dataset.y) {
-    const i = +el.dataset.i, f = el.closest('.field'), lab = f && f.querySelector('label');
-    if (lab && !/eigener Wert/.test(lab.textContent)) lab.textContent += ' · eigener Wert';
-    showAsk(i, +el.dataset.y); return;
-  }
-  if (el.dataset && (el.dataset.k === 'stand' || el.dataset.k === 'end' || el.dataset.k === 'stMonth')) renderYears(+el.dataset.i);
-  if (el.dataset && el.dataset.adv) recalc();
+  if (el.dataset && el.dataset.y) { const lab = el.closest('.field').querySelector('label'); if (lab && !/eigener Wert/.test(lab.textContent)) lab.textContent += ' · eigener Wert'; showAsk(+el.dataset.y); return; }
+  if (el.dataset && ['stand','end','stMonth'].includes(el.dataset.k)) renderYears();
+  if (el.dataset && el.dataset.k === 'name') { renderSettings(); renderPlayCtrl(); }
 });
-document.addEventListener('toggle', e => {
-  const d = e.target; if (d.dataset && d.dataset.sti != null) { S.ui.stOpen[+d.dataset.sti] = d.open; save(); }
-}, true);
+document.addEventListener('toggle', e => { if (e.target.id === 'stfold') { S.ui.stOpen = e.target.open; save(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const i = +b.dataset.i;
-  if (b.dataset.act === 'resetYears') { S.loans[i].stYears = {}; renderYears(i); recalc(); }
-  if (b.dataset.act === 'applyLater') {
-    const L = S.loans[i], y = +b.dataset.y, v = pn(L.stYears[y]) || 0;
-    stYearsList(prep(L)).filter(x => x > y).forEach(x => { L.stYears[x] = v; });
-    renderYears(i); recalc();
+  const act = b.dataset.act, v = b.dataset.v;
+  if (act !== 'delBank' && pendingDel != null) { pendingDel = null; renderSettings(); }
+  if (act === 'view') { S.ui.view = v; showView(); save(); window.scrollTo(0, 0); return; }
+  if (act === 'bank') { S.ui.bank = +v; renderBank(); update(); return; }
+  if (act === 'playBank') { S.ui.playBank = +v; renderPlayCtrl(); update(); return; }
+  if (act === 'plan') { S.ui[v] = !S.ui[v]; update(); return; }
+  if (act === 'applyLater') { const L = S.loans[S.ui.bank], y = +b.dataset.y, val = pn(L.stYears[y]) || 0; stYearsList(prep(L)).filter(x => x > y).forEach(x => { L.stYears[x] = val; }); renderYears(); recalc(); return; }
+  if (act === 'noAsk') { showAsk(null); return; }
+  if (act === 'resetYears') { S.loans[S.ui.bank].stYears = {}; renderYears(); recalc(); return; }
+  if (act === 'useRate') { S.loans[S.ui.bank].rate = +v; syncRateField(); recalc(); return; }
+  if (act === 'chip') {
+    const pl = S.play[S.ui.playBank];
+    if (v === 'r100') pl.rate += 100; if (v === 'r250') pl.rate += 250; if (v === 'l5') pl.lump = 5000; if (v === 'l10') pl.lump = 10000;
+    if (v === 'st') pl.st += 2000; if (v === 'f4') pl.follow = 4; if (v === 'reset') S.play[S.ui.playBank] = playDefault();
+    renderPlayCtrl(); recalc(); return;
   }
-  if (b.dataset.act === 'noAsk') showAsk(i, null);
-  if (b.dataset.act === 'view') { S.ui.view = b.dataset.v; showView(); save(); window.scrollTo(0, 0); }
-  if (b.dataset.act === 'playLoan') { S.ui.playLoan = +b.dataset.v; renderPlayCtrl(); recalc(); }
-  if (b.dataset.act === 'chip') { applyChip(b.dataset.v); }
-  if (b.dataset.act === 'playApply') {
-    const k = S.ui.playLoan, L = S.loans[k], pl = S.play[k];
-    L.rate = r2((pn(L.rate) || 0) + pl.rate); L.stAmount = r2((pn(L.stAmount) || 0) + pl.st);
-    if (pl.follow != null) L.follow = pl.follow;
-    S.play[k] = { rate:0, st:0, lump:pl.lump, lumpDate:pl.lumpDate, follow:null };
-    renderInputs(); renderPlayCtrl(); recalc();
-    b.textContent = 'Übernommen ✓';
+  if (act === 'playApply') {
+    const k = S.ui.playBank, L = S.loans[k], pl = S.play[k];
+    L.rate = r2((pn(L.rate) || 0) + pl.rate); L.stAmount = r2((pn(L.stAmount) || 0) + pl.st); if (pl.follow != null) L.follow = pl.follow;
+    S.play[k] = Object.assign(playDefault(), { lump:pl.lump, lumpDate:pl.lumpDate });
+    S.ui.bank = k; renderBank(); renderPlayCtrl(); recalc(); b.textContent = 'Übernommen ✓'; return;
   }
-  if (b.dataset.act === 'advUse') { const k = +b.dataset.i; S.loans[k].rate = +b.dataset.v; renderInputs(); recalc(); b.textContent = 'Übernommen ✓'; }
-  if (b.dataset.act === 'useRate') { S.loans[i].rate = +b.dataset.v; const inp = $('#f' + i + 'rate'); if (inp) inp.value = fmtIn(+b.dataset.v, true); recalc(); }
-  if (b.dataset.act === 'reset') {
-    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Wirklich? Deine Eingaben werden überschrieben'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Beispielwerte wiederherstellen'; }, 4000); return; }
-    S = defaults(); ensureExtras(); b.dataset.armed = ''; b.textContent = 'Beispielwerte wiederherstellen'; renderInputs(); recalc();
+  if (act === 'advUse') { const k = +b.dataset.i; S.loans[k].rate = +v; if (k === S.ui.bank) syncRateField(); recalc(); b.textContent = 'Übernommen ✓'; return; }
+  if (act === 'godRate') { S.god.master = 'rate'; S.god.rate = +v; renderGodCtrl(); recalc(); return; }
+  if (act === 'godTilg') { S.god.master = 'tilg'; S.god.tilg = +v; renderGodCtrl(); recalc(); return; }
+  if (act === 'addBank') { S.loans.push(newLoan(S.loans.length + 1)); S.play.push(playDefault()); S.ui.bank = S.loans.length - 1; S.ui.view = 'data'; renderAll(); window.scrollTo(0, 0); return; }
+  if (act === 'delBank') {
+    const i = +v;
+    if (pendingDel !== i) { pendingDel = i; renderSettings(); return; }
+    pendingDel = null; S.loans.splice(i, 1); S.play.splice(i, 1); S.ui.bank = 0; S.ui.playBank = 0; renderAll(); return;
+  }
+  if (act === 'reset') {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Wirklich? Alle Eingaben werden überschrieben'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Beispielwerte wiederherstellen'; }, 4000); return; }
+    S = defaults(); b.dataset.armed = ''; b.textContent = 'Beispielwerte wiederherstellen'; renderAll(); return;
   }
 });
-// Beim Antippen eines Feldes den Inhalt komplett markieren – Tippen überschreibt ihn direkt
+// Beim Antippen eines Feldes den Inhalt markieren – Tippen überschreibt ihn direkt
 let justFocused = null;
 document.addEventListener('focusin', e => {
   const el = e.target;
@@ -593,225 +989,9 @@ document.addEventListener('focusin', e => {
 });
 document.addEventListener('mouseup', e => { if (e.target === justFocused) { e.preventDefault(); justFocused = null; } });
 document.addEventListener('touchend', () => { const el = justFocused; if (el) setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) {} }, 0); justFocused = null; });
-// ---- Ansichten ----
-function showView(){
-  ['data','play','advice'].forEach(v => { $('#v-' + v).hidden = S.ui.view !== v; });
-  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.ui.view)));
-}
-const lname = k => esc(S.loans[k].name || ('Kredit ' + (k + 1)));
 
-// ---- Was wäre wenn ----
-function renderPlayCtrl(){
-  const k = S.ui.playLoan, L = S.loans[k], pl = S.play[k], P = prep(L);
-  $('#playsel').innerHTML = [0, 1].map(j => '<button data-act="playLoan" data-v="' + j + '" aria-pressed="' + (j === k) + '" style="--c:var(--c' + (j + 1) + ')">' + lname(j) + '</button>').join('');
-  const card = $('#play-ctrl');
-  card.style.setProperty('--c', 'var(--c' + (k + 1) + ')');
-  const fz = pl.follow != null ? pl.follow : (isFinite(P.follow) ? P.follow : 0);
-  const rmin = -Math.min(500, Math.floor(((P.rate || 0) * 0.5) / 10) * 10);
-  card.innerHTML =
-    '<div class="chips" aria-label="Schnell ausprobieren">' +
-      '<button class="btn" data-act="chip" data-v="r100">+100 € Rate</button><button class="btn" data-act="chip" data-v="r250">+250 € Rate</button>' +
-      '<button class="btn" data-act="chip" data-v="l5">5.000 € einmalig</button><button class="btn" data-act="chip" data-v="l10">10.000 € einmalig</button>' +
-      '<button class="btn" data-act="chip" data-v="st">+2.000 € Sondertilg./Jahr</button><button class="btn" data-act="chip" data-v="f4">Anschlusszins 4 %</button>' +
-      '<button class="btn" data-act="chip" data-v="reset">Zurücksetzen</button></div>' +
-    ctrl('rate', 'Monatliche Rate', rmin, 2000, 10, pl.rate) +
-    ctrl('st', 'Zusätzliche Sondertilgung pro Jahr', 0, 20000, 250, pl.st) +
-    ctrl('lump', 'Einmalzahlung', 0, 60000, 500, pl.lump) +
-    '<div class="field"><label for="play-lumpDate">Einmalzahlung im Monat</label><div class="inwrap"><input type="month" id="play-lumpDate" data-play="lumpDate" value="' + esc(pl.lumpDate) + '"></div></div>' +
-    ctrl('follow', 'Zins nach Vertragsende', 0, 8, 0.05, fz) +
-    '<p class="hint">Verschiebe die Regler – die Ergebnisse unten rechnen sofort neu. Die Umschichtung zwischen den Krediten bleibt hier außen vor.</p>';
-  updatePlayOutputs();
+renderAll();
 }
-function ctrl(key, label, min, max, step, val){
-  return '<div class="ctrl"><div class="top"><label for="play-' + key + '">' + label + '</label><output id="out-' + key + '"></output></div>' +
-    '<input type="range" id="play-' + key + '" data-play="' + key + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>';
-}
-function updatePlayOutputs(){
-  const k = S.ui.playLoan, pl = S.play[k], P = prep(S.loans[k]);
-  const set = (id, t) => { const o = $('#out-' + id); if (o) o.textContent = t; };
-  set('rate', eur((P.rate || 0) + pl.rate) + (pl.rate ? ' (' + (pl.rate > 0 ? '+' : '−') + eur0(Math.abs(pl.rate)) + ')' : ''));
-  set('st', pl.st ? '+' + eur0(pl.st) : 'keine');
-  set('lump', pl.lump ? eur0(pl.lump) : 'keine');
-  set('follow', fP2.format(pl.follow != null ? pl.follow : P.follow) + ' %' + (pl.follow == null ? ' (wie eingestellt)' : ''));
-}
-function playInput(el){
-  const pl = S.play[S.ui.playLoan], key = el.dataset.play;
-  if (key === 'lumpDate') pl.lumpDate = el.value; else pl[key] = +el.value;
-  updatePlayOutputs(); recalc();
-}
-function applyChip(v){
-  const k = S.ui.playLoan, pl = S.play[k];
-  if (v === 'r100') pl.rate += 100; if (v === 'r250') pl.rate += 250;
-  if (v === 'l5') pl.lump = 5000; if (v === 'l10') pl.lump = 10000;
-  if (v === 'st') pl.st += 2000; if (v === 'f4') pl.follow = 4;
-  if (v === 'reset') S.play[k] = { rate:0, st:0, lump:0, lumpDate:mS(NOW + 1), follow:null };
-  renderPlayCtrl(); recalc();
-}
-function miniChart(P, a, b){
-  const W = 340, H = 170, pl = 40, pr = 8, pt = 8, pb = 20, iw = W - pl - pr, ih = H - pt - pb;
-  const m0 = P.stand, m1 = Math.max(m0 + 12, (a.payoff || a.first + a.rows.length), (b.payoff || b.first + b.rows.length));
-  const bal = (s, m) => { if (m <= P.stand) return P.B; const r = s.rows[m - s.first]; return r ? r.B : (s.never ? s.B : 0); };
-  let maxY = P.B || 1; const st = [1, 2, 2.5, 5, 10].map(x => x * Math.pow(10, Math.floor(Math.log10(maxY / 4 || 1)))).find(x => x >= maxY / 4) || maxY / 4;
-  maxY = Math.ceil(maxY / st) * st;
-  const x = m => pl + (m - m0) / (m1 - m0) * iw, y = v => pt + ih - v / maxY * ih;
-  let o = '';
-  for (let v = 0; v <= maxY + 1e-6; v += st) o += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--line)"/><text x="' + (pl - 5) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + (v >= 1000 ? Math.round(v / 1000) + ' T€' : Math.round(v)) + '</text>';
-  const y0 = Math.floor(m0 / 12) + 1, y1 = Math.floor(m1 / 12), sp = Math.max(1, Math.ceil((y1 - y0 + 1) / 5));
-  for (let yr = y0; yr <= y1; yr += sp) o += '<text x="' + x(yr * 12) + '" y="' + (H - 5) + '" text-anchor="middle">' + yr + '</text>';
-  if (P.end > m0 && P.end < m1) o += '<line x1="' + x(P.end) + '" x2="' + x(P.end) + '" y1="' + pt + '" y2="' + (pt + ih) + '" style="stroke:var(--muted)" stroke-dasharray="3 3"/><text x="' + (x(P.end) + 4) + '" y="' + (pt + 10) + '">Vertragsende</text>';
-  const path = s => { let d = ''; for (let m = m0; m <= m1; m++) d += (m === m0 ? 'M' : 'L') + x(m).toFixed(1) + ' ' + y(bal(s, m)).toFixed(1); return d; };
-  o += '<path d="' + path(a) + '" fill="none" style="stroke:var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>';
-  o += '<path d="' + path(b) + '" fill="none" style="stroke:var(--c)" stroke-width="3" stroke-linejoin="round"/>';
-  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Restschuld: bisheriger Plan und Was-wäre-wenn">' + o + '</svg>';
-}
-function renderPlayRes(P, ok){
-  const box = $('#play-res'); if (!box) return;
-  const k = S.ui.playLoan;
-  box.style.setProperty('--c', 'var(--c' + (k + 1) + ')');
-  if (!ok[k]) { box.innerHTML = '<p class="msg">Bitte zuerst unter „Meine Daten“ die Angaben für ' + lname(k) + ' vervollständigen.</p>'; return; }
-  const pl = S.play[k], p0 = P[k];
-  const p1 = Object.assign({}, p0, { rate: p0.rate + pl.rate, follow: pl.follow != null ? pl.follow : p0.follow });
-  const lm = pm(pl.lumpDate);
-  const a = sim(p0), b = sim(p1, { stExtra: pl.st, lumpM: isFinite(lm) && pl.lump > 0 ? lm : null, lumpAmt: pl.lump });
-  if (p1.rate <= r2(p1.B * p1.zins / 1200)) { box.innerHTML = '<p class="msg">Mit dieser Rate werden nicht einmal die Zinsen gedeckt.</p>'; return; }
-  const changed = pl.rate || pl.st || pl.lump || pl.follow != null;
-  const dI = (!a.never && !b.never) ? r2(a.I - b.I) : null;
-  const dM = (a.payoff != null && b.payoff != null) ? a.payoff - b.payoff : null;
-  let head;
-  if (!changed) head = '<p class="vbig">Dein Plan wie eingegeben</p><p>Verschieb einen Regler oder tipp auf einen Vorschlag oben.</p>';
-  else if (b.never) head = '<p class="vbig">So wird der Kredit nicht getilgt</p>';
-  else {
-    const parts = [];
-    if (dI != null) parts.push(dI >= 0 ? eur0(dI) + ' Zinsen gespart' : eur0(-dI) + ' mehr Zinsen');
-    if (dM) parts.push(dM > 0 ? dur(dM) + ' früher schuldenfrei' : dur(-dM) + ' später schuldenfrei');
-    head = '<p class="vbig">' + (parts.join(' · ') || 'Kaum Unterschied') + '</p><p>Schuldenfrei <b>' + mF(b.payoff) + '</b> statt ' + (a.payoff != null ? mF(a.payoff) : 'nie') + '</p>';
-  }
-  const row = (l, va, vb, d, fmt, lowerBetter) => {
-    const cls = d == null || Math.abs(d) < 0.5 || lowerBetter === null ? '' : ((lowerBetter ? d < 0 : d > 0) ? 'better' : 'worse');
-    return '<tr><td>' + l + '</td><td>' + va + '</td><td>' + vb + '</td><td class="' + cls + '">' + (d == null || Math.abs(d) < 0.5 ? '–' : fmt(d)) + '</td></tr>';
-  };
-  const sg = (d, f) => (d > 0 ? '+' : '−') + f(Math.abs(d));
-  const endTxt = p0.end > p0.stand;
-  box.innerHTML = '<div class="verdict">' + head + '</div>' +
-    '<div class="card" style="padding-top:14px"><div class="legend"><span style="--lc:var(--muted)">bisheriger Plan</span><span style="--lc:var(--c)">was wäre wenn</span></div>' + miniChart(p0, a, b) +
-    '<div class="tablewrap cmp"><table><thead><tr><th></th><th>Bisher</th><th>Was wäre wenn</th><th>Differenz</th></tr></thead><tbody>' +
-    row('Monatliche Rate', eur0(p0.rate), eur0(p1.rate), r2(p1.rate - p0.rate), d => sg(d, eur0), null) +
-    (endTxt ? row('Restschuld ' + mF(p0.end), eur0(a.balEnd), eur0(b.balEnd), r2(b.balEnd - a.balEnd), d => sg(d, eur0), true) : '') +
-    (endTxt ? row('Zinsen bis Vertragsende', eur0(a.Iend), eur0(b.Iend), r2(b.Iend - a.Iend), d => sg(d, eur0), true) : '') +
-    row('Schuldenfrei', a.never ? 'nie' : mF(a.payoff), b.never ? 'nie' : mF(b.payoff), dM == null ? null : -dM, d => sg(d, dur), true) +
-    row('Zinsen bis schuldenfrei', a.never ? '–' : eur0(a.I), b.never ? '–' : eur0(b.I), dI == null ? null : -dI, d => sg(d, eur0), true) +
-    row('Sondertilg. + Einmalzahlung', eur0(a.stSum), eur0(b.stSum), r2(b.stSum - a.stSum), d => sg(d, eur0), null) +
-    '</tbody></table></div>' +
-    (pl.rate || pl.st || pl.follow != null ? '<div><button class="btn primary" data-act="playApply">Rate, Sondertilgung und Zins in „Meine Daten“ übernehmen</button><p class="hint" style="margin-top:6px">Die Einmalzahlung trägst du bei Bedarf als Sondertilgung für das Jahr ein.</p></div>' : '') +
-    '</div>';
-}
-
-// ---- Empfehlung ----
-function advise(k, P0){
-  const A = S.adv, L = S.loans[k];
-  const fz = isFinite(pn(L.follow)) ? P0.follow : (isFinite(pn(A.follow)) ? pn(A.follow) : P0.zins);
-  const P = Object.assign({}, P0, { follow: fz });
-  const n = P.end - P.stand;
-  const base = sim(P);
-  const out = { P, fz, n, base };
-  if (n < 1) { out.state = 'ended'; return out; }
-  if (P.rate <= r2(P.B * P.zins / 1200)) { out.state = 'never'; return out; }
-  const R = base.balEnd; out.R = R;
-  if (R <= 0.004) { out.state = 'done'; return out; }
-  const sr = isFinite(pn(A.saveRate)) ? Math.max(0, pn(A.saveRate)) : 0;
-  const bud = isFinite(pn(A.budget)) && pn(A.budget) > 0 ? pn(A.budget) : null;
-  out.sr = sr; out.bud = bud;
-  const opts = [];
-  // 1) Rate erhöhen
-  const need = needRate(P);
-  if (need != null) { const s1 = sim(P, { pay:need }); opts.push({ key:'rate', title:'Rate erhöhen', monthly: r2(need - P.rate), newRate: need, cost: s1.I, free: s1.payoff,
-    text:'Rate ab ' + mF(P.stand + 1) + ' auf ' + eur(need) + ' anheben (Tilgungssatzwechsel bei der Bank anfragen). Zum ' + mF(P.end) + ' ist alles bezahlt.' }); }
-  // 2) Zurücklegen und am Ende ablösen
-  const q = sr / 1200, save = q > 0 ? R * q / (Math.pow(1 + q, n) - 1) : R / n, earned = r2(R - n * save);
-  opts.push({ key:'save', title:'Monatlich zurücklegen, am Ende ablösen', monthly: r2(save), cost: r2(base.Iend - earned), free: P.end,
-    text: eur(save) + ' pro Monat aufs Tagesgeld (' + fP2.format(sr) + ' %), zum ' + mF(P.end) + ' die Restschuld von ' + eur0(R) + ' auf einmal zurückzahlen. ' + (earned > 0 ? 'Bringt ca. ' + eur0(earned) + ' Sparzinsen. ' : '') + 'Das Geld bleibt bis dahin verfügbar.' });
-  // 3) Höhere jährliche Sondertilgung
-  const ys = stYearsList(P);
-  if (ys.length) {
-    const endB = X => sim(P, { stExtra:X, months:n }).B;
-    let lo = 0, hi = R * 1.05 + 1000;
-    for (let it = 0; it < 50; it++) { const mid = (lo + hi) / 2; if (endB(mid) > 0.004) lo = mid; else hi = mid; }
-    const X = Math.ceil(hi / 10) * 10, s3 = sim(P, { stExtra:X });
-    opts.push({ key:'st', title:'Mehr Sondertilgung pro Jahr', yearly: X, monthly: r2(X / 12), cost: s3.I, free: s3.payoff,
-      text: ys.length + '× je ' + eur0(X) + ' zusätzlich im ' + MON[P.stMonth - 1] + ' (z. B. aus Bonus oder Steuererstattung). Vertragliches Sondertilgungsrecht prüfen.' });
-  }
-  // 4) Anschlussfinanzierung (Ist-Zustand)
-  opts.push({ key:'follow', title:'Rest weiterfinanzieren', monthly: 0, cost: base.I, free: base.payoff, never: base.never,
-    text: eur0(R) + ' zum Anschlusszins von ' + fP2.format(fz) + ' % weiterfinanzieren, Rate bleibt bei ' + eur(P.rate) + '. ' + (base.never ? 'Damit wird der Rest nicht getilgt – die Rate müsste höher sein.' : 'Schuldenfrei ' + mF(base.payoff) + '.') });
-  opts.forEach(o => { o.saved = base.never ? null : r2(base.I - o.cost); o.ok = o.key === 'follow' || bud == null || o.monthly <= bud + 0.5; });
-  const cands = opts.filter(o => o.key !== 'follow' && o.ok);
-  let best = cands.length ? cands.reduce((a, b) => (b.cost < a.cost - 1 ? b : a)) : null;
-  // Teilweise: Budget reicht nicht für 0 € zum Vertragsende
-  if (!best && bud != null) {
-    const sp = sim(P, { pay: r2(P.rate + bud) });
-    const pr = { mode:'rate', bud, newRate: r2(P.rate + bud), R2: sp.balEnd, cost: sp.I, free: sp.payoff };
-    // Alternative: Budget zurücklegen und zum Vertragsende als Einmalzahlung einsetzen
-    const fv = r2(q > 0 ? bud * (Math.pow(1 + q, n) - 1) / q : bud * n), ss = sim(P, { lumpM: P.end, lumpAmt: fv, payAfter: r2(P.rate + bud) });
-    const ps = { mode:'save', bud, fv, R2: ss.balEnd, cost: r2(ss.I - (fv - bud * n)), free: ss.payoff };
-    const pick = ps.cost < pr.cost - 1 ? ps : pr;
-    pick.saved = base.never ? null : r2(base.I - pick.cost);
-    out.partial = pick;
-  }
-  out.opts = opts; out.best = best; out.state = 'open';
-  return out;
-}
-function renderAdvice(P, ok){
-  const box = $('#adv-res'); if (!box) return;
-  const bi = $('#adv-budget'), si = $('#adv-save'), fi = $('#adv-follow');
-  [[bi, 'budget'], [si, 'saveRate'], [fi, 'follow']].forEach(([el, k]) => { if (el && document.activeElement !== el) el.value = S.adv[k] == null ? '' : fmtIn(S.adv[k], k === 'budget'); });
-  box.innerHTML = [0, 1].map(k => {
-    const head = '<div class="band" style="--band:var(--band' + (k + 1) + ');margin:0;border-radius:18px"><div class="top"><h2>' + lname(k) + '</h2><span class="pt">' + (ok[k] ? 'Vertragsende ' + mF(P[k].end) : '') + '</span></div></div>';
-    if (!ok[k]) return '<section class="section" style="display:flex;flex-direction:column;gap:10px">' + head + '<p class="msg">Bitte unter „Meine Daten“ vervollständigen.</p></section>';
-    const r = advise(k, P[k]);
-    let body = '';
-    if (r.state === 'ended') body = '<p class="msg info">Das Vertragsende ist erreicht – jetzt zählt das Angebot für die Anschlussfinanzierung. Vergleiche mehrere Banken.</p>';
-    else if (r.state === 'never') body = '<p class="msg">Die Rate deckt die Zinsen nicht – bitte die Eingaben prüfen.</p>';
-    else if (r.state === 'done') body = '<div class="verdict"><p class="vbig">Alles im Plan</p><p>Mit deiner Rate' + (r.base.stEnd > 0 ? ' und den Sondertilgungen' : '') + ' ist der Kredit <b>' + mF(r.base.payoff) + '</b> abbezahlt – vor dem Vertragsende. Nichts zu tun.</p></div>';
-    else {
-      const reasons = [];
-      if (r.fz > r.P.zins + 0.05) reasons.push('Der Anschlusszins (Annahme ' + fP2.format(r.fz) + ' %) liegt über deinem jetzigen Zins von ' + fP2.format(r.P.zins) + ' % – was am Ende offen bleibt, wird teurer.');
-      if (r.P.zins > r.sr) reasons.push('Dein Kreditzins (' + fP2.format(r.P.zins) + ' %) ist höher als der Sparzins (' + fP2.format(r.sr) + ' %): Jeder Euro in die Tilgung bringt mehr als auf dem Konto.');
-      else reasons.push('Dein Sparzins (' + fP2.format(r.sr) + ' %) ist höher als der Kreditzins (' + fP2.format(r.P.zins) + ' %): Zurücklegen und am Ende ablösen ist günstiger und du bleibst flexibel.');
-      if (r.R < 50000) reasons.push('Bei kleinen Restschulden wie ' + eur0(r.R) + ' sind Anschlusskredite oft teurer, manche Banken haben Mindestbeträge – das spricht dafür, den Rest bis ' + mF(r.P.end) + ' wegzubekommen.');
-      else reasons.push('Für einen größeren Rest lohnt ein Zinsvergleich: Ein Forward-Darlehen sichert den Anschlusszins schon Jahre vorher.');
-      let verdict;
-      if (r.best) {
-        const b = r.best;
-        verdict = '<p class="eyebrow" style="color:var(--hero-muted)">Unsere Empfehlung</p><p class="vbig">' + b.title + (b.key === 'st' ? ': ' + eur0(b.yearly) + ' pro Jahr' : b.key === 'save' ? ': ' + eur(b.monthly) + ' im Monat' : ': ' + eur(b.monthly) + ' mehr pro Monat') + '</p>' +
-          '<p>Damit sind zum ' + mF(r.P.end) + ' statt <b>' + eur0(r.R) + '</b> null Euro offen' + (b.saved != null && b.saved > 0 ? ' und du sparst etwa <b>' + eur0(b.saved) + '</b> Zinsen gegenüber dem Weiterfinanzieren' : '') + '.</p>';
-      } else if (r.partial) {
-        const t = r.partial;
-        verdict = '<p class="eyebrow" style="color:var(--hero-muted)">Unsere Empfehlung</p><p class="vbig">' + (t.mode === 'save' ? eur0(t.bud) + ' im Monat zurücklegen, Rest weiterfinanzieren' : 'Rate um ' + eur0(t.bud) + ' erhöhen, Rest weiterfinanzieren') + '</p>' +
-          '<p>Dein Budget reicht nicht ganz für 0 € zum ' + mF(r.P.end) + '. ' + (t.mode === 'save' ? 'Zum ' + mF(r.P.end) + ' hast du ca. ' + eur0(t.fv) + ' angespart und zahlst sie auf einmal ein. Dann' : 'Mit ' + eur(t.newRate) + ' Rate') + ' bleiben <b>' + eur0(t.R2) + '</b> statt ' + eur0(r.R) + ' offen' + (t.saved != null && t.saved > 0 ? ', das spart etwa <b>' + eur0(t.saved) + '</b> Zinsen' : '') + '. Für den Rest Angebote zur Anschlussfinanzierung einholen.</p>';
-      } else verdict = '<p class="vbig">Kein Weg passt</p>';
-      const opts = r.opts.map(o => {
-        const isBest = r.best && o.key === r.best.key;
-        const tag = isBest ? '<span class="tag">Empfohlen</span>' : (!o.ok ? '<span class="tag grey">über Budget</span>' : (o.key === 'follow' ? '<span class="tag grey">Ist-Zustand</span>' : ''));
-        return '<div class="opt' + (isBest ? ' best' : '') + (!o.ok ? ' no' : '') + '"><div class="h"><b>' + o.title + '</b>' + tag + '</div>' +
-          '<div class="k"><div><p class="l">' + (o.key === 'st' ? 'pro Jahr' : 'mehr pro Monat') + '</p><p class="v">' + (o.key === 'st' ? eur0(o.yearly) : (o.monthly ? eur0(o.monthly) : '0 €')) + '</p></div>' +
-          '<div><p class="l">Zinsen gesamt</p><p class="v">' + (o.never ? '–' : eur0(o.cost)) + '</p></div>' +
-          '<div><p class="l">schuldenfrei</p><p class="v">' + (o.never ? 'nie' : mF(o.free)) + '</p></div></div>' +
-          '<p>' + o.text + (o.saved != null && o.saved > 0 && o.key !== 'follow' ? ' Ersparnis ggü. Weiterfinanzieren: <b>' + eur0(o.saved) + '</b>.' : '') + '</p>' +
-          (o.key === 'rate' ? '<div><button class="btn" data-act="advUse" data-i="' + k + '" data-v="' + o.newRate + '">Diese Rate in „Meine Daten“ übernehmen</button></div>' : '') + '</div>';
-      }).join('');
-      body = '<div class="verdict">' + verdict + '<ul class="reasons">' + reasons.map(t => '<li>' + t + '</li>').join('') + '</ul></div>' +
-        '<h3>Alle Wege im Vergleich</h3><div class="opts">' + opts + '</div>';
-    }
-    return '<section style="display:flex;flex-direction:column;gap:12px">' + head + body + '</section>';
-  }).join('');
-}
-
-renderInputs();
-renderPlayCtrl();
-showView();
-update();
-})();
 </script>
-
 </body>
 </html>
