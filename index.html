@@ -112,6 +112,9 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var
 details.fold{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 details.fold > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px;font:700 1rem var(--font-d)}
 details.fold > summary::-webkit-details-marker{display:none}
+.ck{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font:900 .8rem var(--font-b);background:var(--surface-2);color:var(--muted)}
+.ck.on{background:var(--good);color:#0B2A1C}
+.ck.off{background:var(--warn);color:#3A2600}
 details.fold > summary .sum{font:600 .8rem var(--font-b);color:var(--muted);margin-left:auto;text-align:right}
 details.fold > summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--fg);border-bottom:2.5px solid var(--fg);transform:rotate(45deg) translateY(-3px);flex:none;transition:transform .2s}
 details.fold[open] > summary::after{transform:rotate(-135deg) translateY(-2px)}
@@ -475,6 +478,7 @@ function renderBank(){
   el.style.setProperty('--c', c[0]);
   el.innerHTML =
     '<div class="bankhead"><h2 id="bname">' + nm(i) + '</h2><span class="pc" id="bpc"></span></div><div class="bankbar" aria-hidden="true"><i id="bbar"></i></div>' +
+    '<details class="fold" id="datafold"' + (prep(L).err.length ? ' open' : '') + '><summary><span class="ck" id="dck" aria-hidden="true"></span>Vertragsdaten<span class="sum" id="dsum"></span></summary><div class="foldbody">' +
     fld('name', 'Bezeichnung', L.name, 'text') +
     '<div class="grid2">' +
       fld('orig', 'Darlehensbetrag', L.orig, 'money') + fld('balance', 'Restschuld heute', L.balance, 'money') +
@@ -482,6 +486,7 @@ function renderBank(){
       fld('end', 'Darlehen läuft bis', L.end, 'month') + fld('stand', 'Stand der Restschuld', L.stand, 'month') +
     '</div>' +
     '<p class="hint">„Läuft bis“ = Ende der Zinsbindung bzw. des Vertrags. „Stand“ = Monat, nach dessen Rate die Restschuld gilt.</p>' +
+    '</div></details>' +
     '<details class="fold" id="stfold"' + (S.ui.stOpen ? ' open' : '') + '><summary>Sondertilgung pro Jahr<span class="sum" id="stsum"></span></summary><div class="foldbody">' +
       '<div class="grid2">' + fld('stAmount', 'Standard je Jahr', L.stAmount, 'money', '0,00', true) +
       '<div class="field"><label for="f-stMonth">im Monat</label>' + monthSel('f-stMonth', L.stMonth, 'data-k="stMonth"') + '</div></div>' +
@@ -615,6 +620,9 @@ function renderBankRes(){
   $('#bpc').textContent = pc != null ? fP.format(Math.round(pc * 10) / 10) + ' % getilgt' : '';
   $('#bbar').style.width = (pc || 0) + '%';
   const ss = $('#stsum'); if (ss) { const ys = stYearsList(P), tot = ys.reduce((a, y) => a + stFor(P, y), 0); ss.textContent = ys.length ? (tot > 0 ? eur0(tot) + ' bis ' + ys[ys.length-1] : 'keine geplant') : ''; }
+  const ck = $('#dck'), ds = $('#dsum');
+  if (ck) { ck.className = 'ck ' + (C.ok[i] ? 'on' : 'off'); ck.textContent = C.ok[i] ? '✓' : '!'; }
+  if (ds) ds.textContent = C.ok[i] ? eur0(P.B) + ' · ' + fP2.format(P.zins) + ' % · ' + eur0(P.rate) + '/Monat' : 'noch unvollständig';
   if (!C.ok[i]) { box.innerHTML = P.err.map(e => '<p class="msg' + (/nie getilgt/.test(e) ? ' err' : '') + '">' + esc(e) + '</p>').join(''); return; }
   const s = C.s[i], base = C.base[i], r0 = s.rows[0], need = needRate(P), ended = P.end <= P.stand, before = !s.never && s.payoff <= P.end;
   const msgs = [];
