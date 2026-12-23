@@ -102,7 +102,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var
 .tabs button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .tabs button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--cf)}
 .tabs button[aria-pressed="true"] i{background:var(--cf)}
-.bankhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.bankhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:4px 12px}
 .bankhead h2{font-size:1.9rem;font-weight:900;letter-spacing:-.04em}
 .bankhead .pc{font:800 1.1rem var(--font-d);white-space:nowrap}
 .bankbar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
@@ -204,7 +204,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--red);outline-offset:3p
 .opt.no{opacity:.55}
 .opt .h{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .opt .h b{font:800 1.05rem var(--font-d)}
-.pill{font-size:.72rem;font-weight:800;border-radius:99px;padding:4px 10px;background:var(--red);color:#fff;white-space:nowrap}
+.pill{flex:none;font-size:.72rem;font-weight:800;border-radius:99px;padding:4px 10px;background:var(--red);color:#fff;white-space:nowrap}
 .pill.g{background:var(--surface-2);color:var(--muted)}
 .opt .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .opt .k .l{font-size:.72rem;color:var(--muted);font-weight:600}
