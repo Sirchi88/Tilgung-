@@ -276,7 +276,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--red);outline-offset:3p
   <!-- Was wäre wenn -->
   <div id="v-play" hidden style="display:flex;flex-direction:column;gap:16px">
     <div class="god">
-      <label class="switch" for="godon"><span><b>God Mode</b><small>Fiktiver neuer Kredit: Betrag und Zins frei wählen</small></span><input type="checkbox" id="godon"></label>
+      <label class="switch" for="godon"><span><b>God Mode</b><small>Fiktiver neuer Kredit: Betrag, Zins, Laufzeit</small></span><input type="checkbox" id="godon"></label>
     </div>
     <div id="play-mine" style="display:flex;flex-direction:column;gap:16px">
       <div><h2>Was wäre wenn?</h2><p class="sub">Spiel mit deinen echten Daten. Die Übersicht ändert sich erst, wenn du etwas übernimmst.</p></div>
@@ -285,7 +285,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--red);outline-offset:3p
       <div id="play-res" style="display:flex;flex-direction:column;gap:14px"></div>
     </div>
     <div id="play-god" hidden style="display:flex;flex-direction:column;gap:16px">
-      <div><h2>Ich gehe heute zur Bank …</h2><p class="sub">Wie sähe ein neuer Kredit aus? Betrag, Zins und Tilgung frei wählen – erste Rate im nächsten Monat.</p></div>
+      <div><h2>Ich gehe heute zur Bank …</h2><p class="sub">Wie sähe ein neuer Kredit aus? Betrag, Zins und Laufzeit eingeben – du siehst sofort die Monatsrate, mit der du danach bei 0 € bist.</p></div>
       <div class="card" id="god-ctrl"></div>
       <div id="god-res" style="display:flex;flex-direction:column;gap:14px"></div>
     </div>
@@ -371,7 +371,7 @@ const exampleLoans = () => [
 const newLoan = n => ({ name:'Bank ' + n, orig:null, balance:null, stand:mS(NOW), zins:null, rate:null, end:'', follow:null, stAmount:0, stMonth:12, stYears:{} });
 const playDefault = () => ({ rate:0, st:0, lump:0, lumpDate:mS(NOW + 1), follow:null });
 function defaults(){ return { v:3, chain:false, loans:exampleLoans(), play:[], ui:{}, adv:{ budget:null, saveRate:2, follow:3.8 },
-  god:{ on:false, amount:500000, zins:3, master:'tilg', tilg:2, rate:null, years:10, follow:null, st:0, stMonth:12, wish:null } }; }
+  god:{ on:false, amount:500000, zins:3, years:25, st:0, stMonth:12, wish:null } }; }
 function load(){
   let d = null;
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
@@ -753,12 +753,13 @@ function renderPlayRes(){
 }
 
 // ---------- God Mode ----------
-function godP(){
-  const g = S.god, A = pn(g.amount), z = pn(g.zins), years = Math.max(1, +g.years || 10);
-  const rate = g.master === 'tilg' ? r2(A * (z + pn(g.tilg)) / 1200) : pn(g.rate);
-  const tilg = g.master === 'tilg' ? pn(g.tilg) : (A > 0 ? rate * 1200 / A - z : NaN);
-  return { orig:A, B:A, stand:NOW, zins:z, rate, tilg, end:NOW + years * 12, years, follow: isFinite(pn(g.follow)) ? pn(g.follow) : z,
+const godYears = () => Math.min(50, Math.max(1, Math.round(pn(S.god.years) || 25)));
+function godP(years){
+  const g = S.god, A = pn(g.amount), z = pn(g.zins), n = years || godYears();
+  const P = { orig:A, B:A, stand:NOW, zins:z, rate:0, end:NOW + n * 12, years:n, follow:z,
     stAmount:Math.max(0, pn(g.st) || 0), stMonth:+g.stMonth || 12, stYears:{} };
+  P.rate = A > 0 && z >= 0 ? needRate(P) : NaN;
+  return P;
 }
 function renderGodCtrl(){
   const g = S.god, P = godP();
@@ -766,58 +767,52 @@ function renderGodCtrl(){
     '<div class="grid2">' + fld('g-amount', 'Darlehensbetrag', g.amount, 'money', '', false, 'data-g="amount"') + fld('g-zins', 'Sollzins p. a.', g.zins, 'pct', '', false, 'data-g="zins"') + '</div>' +
     ctrl('gamount', 'Betrag', 50000, 1500000, 5000, isFinite(P.orig) ? P.orig : 500000, 'data-gs="amount"') +
     ctrl('gzins', 'Sollzins', 0.5, 8, 0.05, isFinite(P.zins) ? P.zins : 3, 'data-gs="zins"') +
-    ctrl('gtilg', 'Anfängliche Tilgung', 1, 10, 0.1, isFinite(P.tilg) ? Math.min(10, Math.max(1, P.tilg)) : 2, 'data-gs="tilg"') +
-    '<div class="grid2">' + fld('g-rate', 'Oder Monatsrate direkt', g.master === 'rate' ? g.rate : P.rate, 'money', '', false, 'data-g="rate"') +
-      '<div class="field"><label for="f-g-years">Zinsbindung</label><select id="f-g-years" data-g="years">' + [5, 10, 15, 20, 25, 30].map(y => '<option value="' + y + '"' + (+g.years === y ? ' selected' : '') + '>' + y + ' Jahre</option>').join('') + '</select></div></div>' +
-    ctrl('gst', 'Sondertilgung pro Jahr', 0, 50000, 500, P.stAmount, 'data-gs="st"') +
-    '<details class="fold"><summary>Mehr Einstellungen</summary><div class="foldbody"><div class="grid2">' +
-      fld('g-follow', 'Zins nach Zinsbindung', g.follow, 'pct', 'wie oben', false, 'data-g="follow"') +
-      '<div class="field"><label for="f-g-stMonth">Sondertilgung im</label>' + monthSel('f-g-stMonth', g.stMonth, 'data-g="stMonth"') + '</div></div></div></details>';
+    ctrl('gyears', 'Laufzeit bis 0 €', 1, 40, 1, Math.min(40, P.years), 'data-gs="years"') +
+    '<details class="fold"><summary>Sondertilgung (optional)<span class="sum" id="gstsum"></span></summary><div class="foldbody">' +
+      ctrl('gst', 'Sondertilgung pro Jahr', 0, 50000, 500, P.stAmount, 'data-gs="st"') +
+      '<div class="field"><label for="f-g-stMonth">jeweils im</label>' + monthSel('f-g-stMonth', g.stMonth, 'data-g="stMonth"') + '</div>' +
+      '<p class="hint">Mit Sondertilgung sinkt die Monatsrate, die du für 0 € nach der Laufzeit brauchst.</p></div></details>';
   godOutputs();
 }
 function godOutputs(){
   const P = godP(), set = (id, t) => { const o = $('#out-' + id); if (o) o.textContent = t; };
-  set('gamount', eur0(P.orig)); set('gzins', fP2.format(P.zins) + ' %'); set('gtilg', isFinite(P.tilg) ? fP2.format(P.tilg) + ' %' : '–'); set('gst', P.stAmount ? eur0(P.stAmount) : 'keine');
+  set('gamount', eur0(P.orig)); set('gzins', fP2.format(P.zins) + ' %'); set('gyears', P.years + ' Jahre'); set('gst', P.stAmount ? eur0(P.stAmount) : 'keine');
+  const gs = $('#gstsum'); if (gs) gs.textContent = P.stAmount ? eur0(P.stAmount) + ' / Jahr' : 'keine';
 }
 function syncGodFields(){
   const g = S.god, P = godP();
   const put = (id, v, money) => { const el = $('#' + id); if (el && document.activeElement !== el) el.value = fmtIn(v, money); };
   put('f-g-amount', g.amount, true); put('f-g-zins', g.zins, false);
-  if (g.master === 'tilg') put('f-g-rate', P.rate, true);
   const sl = (id, v) => { const el = $('#sl-' + id); if (el && document.activeElement !== el && isFinite(v)) el.value = v; };
-  sl('gamount', P.orig); sl('gzins', P.zins); sl('gtilg', P.tilg); sl('gst', P.stAmount);
+  sl('gamount', P.orig); sl('gzins', P.zins); sl('gyears', P.years); sl('gst', P.stAmount);
   godOutputs();
 }
 function renderGodRes(){
   const box = $('#god-res'), P = godP();
-  if (!(P.orig > 0) || !(P.zins >= 0) || !(P.rate > 0)) { box.innerHTML = '<p class="msg">Bitte Betrag, Zins und Tilgung bzw. Rate angeben.</p>'; return; }
-  const i0 = r2(P.B * P.zins / 1200);
-  if (P.rate <= i0) { box.innerHTML = '<p class="msg err">Die Rate deckt nicht einmal die Zinsen von ' + eur(i0) + ' im Monat.</p>'; return; }
-  const s = sim(P), r0 = s.rows[0], need = needRate(P);
-  const yearsTotal = s.payoff != null ? s.payoff - P.stand : null;
-  const vars = [1, 1.5, 2, 3, 4, 5].map(t => { const rate = r2(P.orig * (P.zins + t) / 1200), q = Object.assign({}, P, { rate }), x = sim(q); return { t, rate, x }; });
-  const wish = pn(S.god.wish);
-  const maxLoan = wish > 0 && isFinite(P.tilg) && P.zins + P.tilg > 0 ? wish * 1200 / (P.zins + P.tilg) : null;
+  if (!(P.orig > 0) || !(P.zins >= 0) || !isFinite(P.rate)) { box.innerHTML = '<p class="msg">Bitte Betrag und Sollzins angeben.</p>'; return; }
+  const s = sim(P), r0 = s.rows[0];
+  const vars = [10, 15, 20, 25, 30, 35].map(y => { const q = godP(y); return { y, rate:q.rate, x:sim(q) }; });
+  const wish = pn(S.god.wish), q = P.zins / 1200, n = P.years * 12;
+  const maxLoan = wish > 0 ? (q > 0 ? wish * (1 - Math.pow(1 + q, -n)) / q : wish * n) : null;
   box.innerHTML =
-    '<div class="verdict"><p style="font-weight:600">Monatliche Rate</p><p class="vb" style="font-size:2.6rem">' + eur(P.rate) + '</p>' +
-      '<p>Erste Rate ' + mF(r0.m) + ': <b>' + eur(r0.i) + '</b> Zinsen + <b>' + eur(r0.pr) + '</b> Tilgung · Tilgung ' + fP2.format(P.tilg) + ' %' + (P.stAmount ? ' · dazu ' + eur0(P.stAmount) + ' Sondertilgung pro Jahr' : '') + '</p></div>' +
+    '<div class="verdict"><p style="font-weight:600">So viel zahlst du jeden Monat</p><p class="vb" style="font-size:2.6rem">' + eur(P.rate) + '</p>' +
+      '<p>' + eur0(P.orig) + ' zu ' + fP2.format(P.zins) + ' % – nach <b>' + P.years + ' Jahren</b> (' + mF(s.payoff) + ') ist alles bezahlt' + (P.stAmount ? ', mit ' + eur0(P.stAmount) + ' Sondertilgung pro Jahr' : '') + '.</p>' +
+      '<p>Erste Rate ' + mF(r0.m) + ': <b>' + eur(r0.i) + '</b> Zinsen + <b>' + eur(r0.pr) + '</b> Tilgung</p></div>' +
     '<div class="res">' +
-      '<div class="w key"><p class="l">Restschuld nach ' + P.years + ' Jahren (' + mF(P.end) + ')</p><p class="v' + (s.balEnd <= 0.004 ? ' good' : '') + '">' + eur(s.balEnd) + '</p><p class="s">' + (s.balEnd > 0.004 ? 'muss dann zum neuen Zins weiterfinanziert werden' : 'bis dahin komplett abbezahlt') + '</p></div>' +
-      '<div><p class="l">Schuldenfrei</p><p class="v">' + (s.never ? 'nie' : mF(s.payoff)) + '</p><p class="s">' + (yearsTotal != null ? 'nach ' + dur(yearsTotal) : '') + '</p></div>' +
-      '<div><p class="l">Zinsen in der Zinsbindung</p><p class="v">' + eur0(s.Iend) + '</p></div>' +
-      '<div><p class="l">Zinsen gesamt</p><p class="v">' + eur0(s.never ? null : s.I) + '</p><p class="s">' + (P.follow !== P.zins ? 'ab ' + mF(P.end + 1) + ' mit ' + fP2.format(P.follow) + ' %' : 'gleicher Zins durchgehend') + '</p></div>' +
-      '<div><p class="l">Summe aller Zahlungen</p><p class="v">' + eur0(s.never ? null : P.orig + s.I) + '</p></div>' +
-      (need != null && s.balEnd > 0.004 ? '<div class="w"><p class="l">Für 0 € Restschuld nach ' + P.years + ' Jahren (Volltilgung)</p><p class="v">' + eur(need) + ' im Monat</p><p class="s">' + eur(r2(need - P.rate)) + ' mehr als die gewählte Rate</p><div style="margin-top:10px"><button class="btn red" data-act="godRate" data-v="' + need + '">Diese Rate nehmen →</button></div></div>' : '') +
+      '<div><p class="l">Zinsen gesamt</p><p class="v">' + eur0(s.I) + '</p></div>' +
+      '<div><p class="l">Summe aller Zahlungen</p><p class="v">' + eur0(P.orig + s.I) + '</p><p class="s">Kredit + Zinsen</p></div>' +
+      '<div><p class="l">Pro Jahr</p><p class="v">' + eur0(P.rate * 12 + P.stAmount) + '</p><p class="s">Raten' + (P.stAmount ? ' + Sondertilgung' : '') + '</p></div>' +
+      '<div><p class="l">Letzte Rate</p><p class="v">' + mF(s.payoff) + '</p><p class="s">' + s.rows.length + ' Raten</p></div>' +
     '</div>' +
-    '<div class="card"><h3>Tilgung im Vergleich</h3><p class="hint">Gleicher Betrag und Zins – tipp auf eine Zeile, um sie zu übernehmen.</p>' +
-      '<div class="scroll vars"><table><thead><tr><th>Tilgung</th><th>Rate</th><th>Rest nach ' + P.years + ' J.</th><th>Schuldenfrei</th><th>Zinsen gesamt</th></tr></thead><tbody>' +
-      vars.map(v => '<tr data-act="godTilg" data-v="' + v.t + '"' + (Math.abs(v.t - P.tilg) < 0.01 ? ' class="on"' : '') + '><td>' + fP.format(v.t) + ' %</td><td>' + eur0(v.rate) + '</td><td>' + eur0(v.x.balEnd) + '</td><td>' + (v.x.never ? 'nie' : mF(v.x.payoff)) + '</td><td>' + eur0(v.x.never ? null : v.x.I) + '</td></tr>').join('') +
+    '<div class="card"><h3>Andere Laufzeiten</h3><p class="hint">Gleicher Betrag und Zins – tipp auf eine Zeile, um sie zu übernehmen.</p>' +
+      '<div class="scroll vars"><table><thead><tr><th>Laufzeit</th><th>Rate / Monat</th><th>Zinsen gesamt</th><th>Summe</th></tr></thead><tbody>' +
+      vars.map(v => '<tr data-act="godYears" data-v="' + v.y + '"' + (v.y === P.years ? ' class="on"' : '') + '><td>' + v.y + ' Jahre</td><td>' + eur0(v.rate) + '</td><td>' + eur0(v.x.I) + '</td><td>' + eur0(P.orig + v.x.I) + '</td></tr>').join('') +
       '</tbody></table></div></div>' +
     '<div class="card"><h3>Rückwärts: Was kann ich mir leisten?</h3>' +
       '<div class="field"><label for="f-g-wish">Diese Rate kann ich zahlen</label><div class="inw"><input type="text" inputmode="decimal" autocomplete="off" id="f-g-wish" data-g="wish" data-num="money" placeholder="z. B. 1.800" value="' + esc(fmtIn(S.god.wish, true)) + '"><span class="u">€</span></div></div>' +
-      '<p class="sub" id="god-wish">' + (maxLoan ? 'Bei ' + fP2.format(P.zins) + ' % Zins und ' + fP2.format(P.tilg) + ' % Tilgung reicht das für etwa <b style="color:#fff">' + eur0(maxLoan) + '</b> Darlehen.' : 'Trag eine Monatsrate ein, dann siehst du, welcher Kreditbetrag damit möglich ist.') + '</p></div>' +
-    '<div class="plan">' + planToggle('planGod', 'Tilgungsplan fiktiver Kredit', 'Jahr für Jahr bis schuldenfrei') + (S.ui.planGod ? planOne(P, s, '#E8112F', P.end) : '') + '</div>' +
-    '<p class="small">Fiktive Rechnung, nicht gespeichert in der Übersicht.</p>';
+      '<p class="sub">' + (maxLoan ? 'Bei ' + fP2.format(P.zins) + ' % und ' + P.years + ' Jahren bis 0 € reicht das für etwa <b style="color:#fff">' + eur0(maxLoan) + '</b> Darlehen (ohne Sondertilgung).' : 'Trag eine Monatsrate ein, dann siehst du, welcher Kreditbetrag damit in ' + P.years + ' Jahren abbezahlt wäre.') + '</p></div>' +
+    '<div class="plan">' + planToggle('planGod', 'Tilgungsplan fiktiver Kredit', 'Jahr für Jahr bis 0 €') + (S.ui.planGod ? planOne(P, s, '#E8112F', null) : '') + '</div>' +
+    '<p class="small">Fiktive Rechnung mit gleichem Zins über die ganze Laufzeit. Deine Daten in der Übersicht bleiben unverändert.</p>';
 }
 
 // ---------- Empfehlung ----------
@@ -942,11 +937,10 @@ document.addEventListener('input', e => {
   const f = el.closest('.field'); if (f) f.classList.toggle('bad', !!bad);
   if (el.dataset.play) { const pl = S.play[S.ui.playBank]; if (el.dataset.play === 'lumpDate') pl.lumpDate = el.value; else pl[el.dataset.play] = +el.value; playOutputs(); recalc(); return; }
   if (el.dataset.adv) { if (!bad) { S.adv[el.dataset.adv] = numVal(); recalc(); } return; }
-  if (el.dataset.gs) { const k = el.dataset.gs, v = +el.value; if (k === 'tilg') { S.god.master = 'tilg'; S.god.tilg = v; } else S.god[k] = v; syncGodFields(); recalc(); return; }
+  if (el.dataset.gs) { S.god[el.dataset.gs] = +el.value; syncGodFields(); recalc(); return; }
   if (el.dataset.g) {
     const k = el.dataset.g; if (bad) return;
-    if (k === 'years' || k === 'stMonth') S.god[k] = +el.value;
-    else { S.god[k] = numVal(); if (k === 'rate') S.god.master = 'rate'; }
+    if (k === 'stMonth') S.god[k] = +el.value; else S.god[k] = numVal();
     syncGodFields(); recalc(); return;
   }
   if (el.dataset.y) { if (bad) return; S.loans[S.ui.bank].stYears[el.dataset.y] = numVal() == null ? 0 : numVal(); if (f) f.classList.add('own'); recalc(); return; }
@@ -995,8 +989,7 @@ document.addEventListener('click', e => {
     S.ui.bank = k; renderBank(); renderPlayCtrl(); recalc(); b.textContent = 'Übernommen ✓'; return;
   }
   if (act === 'advUse') { const k = +b.dataset.i; S.loans[k].rate = +v; if (k === S.ui.bank) syncRateField(); recalc(); b.textContent = 'Übernommen ✓'; return; }
-  if (act === 'godRate') { S.god.master = 'rate'; S.god.rate = +v; renderGodCtrl(); recalc(); return; }
-  if (act === 'godTilg') { S.god.master = 'tilg'; S.god.tilg = +v; renderGodCtrl(); recalc(); return; }
+  if (act === 'godYears') { S.god.years = +v; syncGodFields(); recalc(); return; }
   if (act === 'addBank') { S.loans.push(newLoan(S.loans.length + 1)); S.play.push(playDefault()); S.ui.bank = S.loans.length - 1; S.ui.view = 'data'; renderAll(); window.scrollTo(0, 0); return; }
   if (act === 'delBank') {
     const i = +v;
